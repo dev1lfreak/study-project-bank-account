@@ -15,18 +15,20 @@ public interface IBankApiService
         CancellationToken cancellationToken);
 
     Task<TransactionResult> GetBalanceAsync(
-        LoginRequest request,
+        long accountId,
         CancellationToken cancellationToken);
 
     Task<TransactionResult> WithdrawAsync(
+        long accountId,
         MoneyOperationRequest request,
         CancellationToken cancellationToken);
 
     Task<TransactionResult> DepositAsync(
+        long accountId,
         MoneyOperationRequest request,
         CancellationToken cancellationToken);
 
     Task<TransactionResult> GetTransactionsAsync(
-        LoginRequest request,
+        long accountId,
         CancellationToken cancellationToken);
 }

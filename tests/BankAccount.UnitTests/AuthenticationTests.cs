@@ -1,8 +1,14 @@
+using System.Linq;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 using BankAccount.Api.Authentication;
+using BankAccount.Api.Endpoints;
+using BankAccount.Api.Services;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +18,25 @@ namespace BankAccount.UnitTests;
 
 public class AuthenticationTests
 {
+    [Fact]
+    public async Task OnlyRegistrationAndLoginArePublicAsync()
+    {
+        WebApplicationBuilder builder = WebApplication.CreateBuilder();
+        builder.Services.AddAccountAuthentication();
+        builder.Services.AddScoped<IBankApiService, BankApiService>();
+        await using WebApplication app = builder.Build();
+        app.MapAccountEndpoints();
+
+        Endpoint[] endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints).ToArray();
+        Assert.Equal(6, endpoints.Length);
+        foreach (Endpoint endpoint in endpoints)
+        {
+            string? name = endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName;
+            bool requiresAuthorization = endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null;
+            Assert.Equal(name is not ("CreateAccount" or "Login"), requiresAuthorization);
+        }
+    }
+
     [Fact]
     public async Task BearerTokenPreservesAccountIdentityAcrossRequestsAsync()
     {

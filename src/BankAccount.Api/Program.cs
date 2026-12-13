@@ -5,6 +5,7 @@ using BankAccount.Api.Services;
 using BankAccount.Application.Services.Abstractions;
 using BankAccount.Application.Services.Application;
 using BankAccount.Infrastructure;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +19,15 @@ builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IBankApiService, BankApiService>();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+    });
+    options.OperationFilter<BearerOperationFilter>();
+});
 
 var app = builder.Build();
 

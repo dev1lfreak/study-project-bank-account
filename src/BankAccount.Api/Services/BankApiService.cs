@@ -35,41 +35,41 @@ public sealed class BankApiService(
     }
 
     public Task<TransactionResult> GetBalanceAsync(
-        LoginRequest request,
+        long accountId,
         CancellationToken cancellationToken)
     {
-        Validate(request);
-        return transactionService.GetBalanceAsync(request.Id, cancellationToken);
+        return transactionService.GetBalanceAsync(accountId, cancellationToken);
     }
 
     public Task<TransactionResult> WithdrawAsync(
+        long accountId,
         MoneyOperationRequest request,
         CancellationToken cancellationToken)
     {
         Validate(request);
         return transactionService.WithdrawAsync(
-            request.Id,
+            accountId,
             request.Amount,
             cancellationToken);
     }
 
     public Task<TransactionResult> DepositAsync(
+        long accountId,
         MoneyOperationRequest request,
         CancellationToken cancellationToken)
     {
         Validate(request);
         return transactionService.DepositAsync(
-            request.Id,
+            accountId,
             request.Amount,
             cancellationToken);
     }
 
     public Task<TransactionResult> GetTransactionsAsync(
-        LoginRequest request,
+        long accountId,
         CancellationToken cancellationToken)
     {
-        Validate(request);
-        return transactionService.GetTransactionsAsync(request.Id, cancellationToken);
+        return transactionService.GetTransactionsAsync(accountId, cancellationToken);
     }
 
     private static void Validate(object request)

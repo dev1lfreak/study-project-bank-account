@@ -50,11 +50,20 @@ API будет доступен по адресу `http://localhost:5129`. Swagg
 При первом запуске на пустой базе миграция `InitialCreate` создаёт таблицы
 `bank_accounts` и `transactions`. Приложение хеширует пароль перед сохранением.
 
-## Main endpoints
+## Вход и операции по счёту
+
+При создании счёта и входе передайте JSON с полями `id` и `password`.
+В ответ на вход API выдаёт непрозрачный Bearer-токен ASP.NET Core на 30 минут.
+Для операций по счёту укажите `Authorization: Bearer <accessToken>` или вставьте
+значение `accessToken` в **Authorize** в Swagger. После истечения срока войдите
+повторно. Обновление через `refreshToken` в этом проекте не реализовано.
+
+Счёт определяется по токену. Для снятия и пополнения передайте только сумму,
+например `{"amount": 125.50}`.
 
 - `POST /api/accounts` — создать аккаунт.
 - `POST /api/accounts/login` — войти.
-- `GET /api/accounts/{id}/balance` — получить баланс.
+- `GET /api/accounts/me/balance` — получить баланс.
 - `POST /api/accounts/take` — снять деньги.
 - `POST /api/accounts/replenish` — пополнить баланс.
-- `GET /api/accounts/{id}/history` — получить историю операций.
+- `GET /api/accounts/me/history` — получить историю операций.

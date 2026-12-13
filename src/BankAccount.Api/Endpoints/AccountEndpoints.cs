@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using BankAccount.Api.Authentication;
 using BankAccount.Api.Dtos;
 using BankAccount.Api.Services;
@@ -5,7 +6,6 @@ using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 
 namespace BankAccount.Api.Endpoints;
 
@@ -27,7 +27,7 @@ public static class AccountEndpoints
             return result switch
             {
                 TransactionResult.Success => TypedResults.Created(
-                    $"/api/accounts/{request.Id}/balance",
+                    "/api/accounts/me/balance",
                     new AccountResponse(request.Id)),
                 TransactionResult.AlreadyExists => TypedResults.Problem(
                     statusCode: StatusCodes.Status409Conflict,
@@ -75,20 +75,15 @@ public static class AccountEndpoints
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized);
 
-        accounts.MapGet("/{id:long}/balance", async Task<Results<Ok<BalanceResponse>, ProblemHttpResult>> (
-            long id,
-            [FromHeader(Name = "X-Account-Password")] string? password,
+        RouteGroupBuilder authenticated = accounts.MapGroup("").RequireAuthorization();
+
+        authenticated.MapGet("/me/balance", async Task<Results<Ok<BalanceResponse>, ProblemHttpResult>> (
+            ClaimsPrincipal user,
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
-            var request = new LoginRequest
-            {
-                Id = id,
-                Password = password ?? string.Empty,
-            };
-
             TransactionResult result = await service.GetBalanceAsync(
-                request,
+                user.GetAccountId(),
                 cancellationToken);
 
             return result switch
@@ -110,14 +105,17 @@ public static class AccountEndpoints
             .WithSummary("Get account balance")
             .Produces<BalanceResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound);
 
-        accounts.MapPost("/take", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
+        authenticated.MapPost("/take", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
+            ClaimsPrincipal user,
             MoneyOperationRequest request,
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
             TransactionResult result = await service.WithdrawAsync(
+                user.GetAccountId(),
                 request,
                 cancellationToken);
 
@@ -143,14 +141,17 @@ public static class AccountEndpoints
             .WithSummary("Withdraw money from an account")
             .Produces<OperationResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound);
 
-        accounts.MapPost("/replenish", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
+        authenticated.MapPost("/replenish", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
+            ClaimsPrincipal user,
             MoneyOperationRequest request,
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
             TransactionResult result = await service.DepositAsync(
+                user.GetAccountId(),
                 request,
                 cancellationToken);
 
@@ -173,22 +174,16 @@ public static class AccountEndpoints
             .WithSummary("Deposit money into an account")
             .Produces<OperationResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound);
 
-        accounts.MapGet("/{id:long}/history", async Task<Results<Ok<TransactionHistoryResponse>, ProblemHttpResult>> (
-            long id,
-            [FromHeader(Name = "X-Account-Password")] string? password,
+        authenticated.MapGet("/me/history", async Task<Results<Ok<TransactionHistoryResponse>, ProblemHttpResult>> (
+            ClaimsPrincipal user,
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
-            var request = new LoginRequest
-            {
-                Id = id,
-                Password = password ?? string.Empty,
-            };
-
             TransactionResult result = await service.GetTransactionsAsync(
-                request,
+                user.GetAccountId(),
                 cancellationToken);
 
             return result switch
@@ -216,6 +211,7 @@ public static class AccountEndpoints
             .WithSummary("Get account transaction history")
             .Produces<TransactionHistoryResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
             .Produces(StatusCodes.Status404NotFound);
     }
 }

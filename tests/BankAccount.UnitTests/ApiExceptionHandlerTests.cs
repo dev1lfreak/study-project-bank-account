@@ -19,8 +19,8 @@ public class ApiExceptionHandlerTests
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("""{"id":-1,"password":"short","amount":10.005}""")]
-    public async Task InvalidRequestReturnsAllFieldErrorsAsync(string json)
+    [InlineData("""{"amount":10.005}""")]
+    public async Task InvalidAmountReturnsFieldErrorAsync(string json)
     {
         var repository = new FakeBankAccountRepository(0);
         var service = new BankApiService(
@@ -29,7 +29,7 @@ public class ApiExceptionHandlerTests
             new TransactionService(repository));
         var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
         RequestValidationException exception = await Assert.ThrowsAsync<RequestValidationException>(
-            () => service.WithdrawAsync(request!, CancellationToken.None));
+            () => service.WithdrawAsync(1, request!, CancellationToken.None));
 
         var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance);
         var context = new DefaultHttpContext();
@@ -42,8 +42,6 @@ public class ApiExceptionHandlerTests
         using JsonDocument document = JsonDocument.Parse(body.ToArray());
         JsonElement errors = document.RootElement.GetProperty("errors");
         Assert.NotEmpty(errors.GetProperty("amount").EnumerateArray());
-        Assert.NotEmpty(errors.GetProperty("id").EnumerateArray());
-        Assert.NotEmpty(errors.GetProperty("password").EnumerateArray());
     }
 
     [Fact]
