@@ -48,7 +48,7 @@ API будет доступен по адресу `http://localhost:5129`. Swagg
 
 - `POST /api/accounts` — создать аккаунт.
 - `POST /api/accounts/login` — войти.
-- `POST /api/accounts/balance` — получить баланс.
+- `GET /api/accounts/{id}/balance` — получить баланс.
 - `POST /api/accounts/take` — снять деньги.
 - `POST /api/accounts/replenish` — пополнить баланс.
-- `POST /api/accounts/history` — получить историю операций.
+- `GET /api/accounts/{id}/history` — получить историю операций.

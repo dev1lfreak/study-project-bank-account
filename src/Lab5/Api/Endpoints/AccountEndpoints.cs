@@ -3,6 +3,7 @@ using Api.Services;
 using Application.Repositories;
 using Application.Services;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Api.Endpoints;
 
@@ -72,11 +73,18 @@ public static class AccountEndpoints
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized);
 
-        accounts.MapPost("/balance", async Task<Results<Ok<BalanceResponse>, ProblemHttpResult>> (
-            LoginRequest request,
+        accounts.MapGet("/{id:long}/balance", async Task<Results<Ok<BalanceResponse>, ProblemHttpResult>> (
+            long id,
+            [FromHeader(Name = "X-Account-Password")] string? password,
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
+            var request = new LoginRequest
+            {
+                Id = id,
+                Password = password ?? string.Empty,
+            };
+
             TransactionResult result = await service.GetBalanceAsync(
                 request,
                 cancellationToken);
@@ -165,11 +173,18 @@ public static class AccountEndpoints
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status404NotFound);
 
-        accounts.MapPost("/history", async Task<Results<Ok<TransactionHistoryResponse>, ProblemHttpResult>> (
-            LoginRequest request,
+        accounts.MapGet("/{id:long}/history", async Task<Results<Ok<TransactionHistoryResponse>, ProblemHttpResult>> (
+            long id,
+            [FromHeader(Name = "X-Account-Password")] string? password,
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
+            var request = new LoginRequest
+            {
+                Id = id,
+                Password = password ?? string.Empty,
+            };
+
             TransactionResult result = await service.GetHistoryAsync(
                 request,
                 cancellationToken);
