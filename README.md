@@ -31,7 +31,7 @@ BankAccount.Api -> BankAccount.Infrastructure -> BankAccount.Application
 2. Скопируйте `.env.example` в `.env` в корне проекта, задайте `POSTGRES_PASSWORD` и запустите PostgreSQL:
 
 ```bash
-docker compose --env-file .env -f src/BankAccount.Infrastructure/docker/docker-compose.yaml up -d
+docker compose up -d postgres
 ```
 
 3. Для запуска без Docker задайте в окружении API тот же `POSTGRES_PASSWORD` и остальные изменённые переменные из `.env`. Затем выполните:
