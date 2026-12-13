@@ -7,9 +7,9 @@ namespace Lab5.Tests;
 
 public class MockAdapter : IBankAccountRepository
 {
-    public int BalanceAmount { get; private set; }
+    public decimal BalanceAmount { get; private set; }
 
-    public MockAdapter(int balance)
+    public MockAdapter(decimal balance)
     {
         BalanceAmount = balance;
     }
@@ -34,7 +34,7 @@ public class MockAdapter : IBankAccountRepository
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        BalanceAmount -= (int)amount;
+        BalanceAmount -= amount;
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 
@@ -43,7 +43,7 @@ public class MockAdapter : IBankAccountRepository
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        BalanceAmount += (int)amount;
+        BalanceAmount += amount;
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 

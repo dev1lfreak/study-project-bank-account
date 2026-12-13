@@ -9,6 +9,21 @@ namespace Lab5.Tests;
 public class ModuleTests
 {
     [Fact]
+    public async Task MoneyOperationsPreserveFractionalBalances()
+    {
+        var repository = new MockAdapter(100.01m);
+        var service = new TransactionService(
+            repository,
+            new CurrentUser(new Account.User(1, "password")));
+
+        await service.ReplenishMoney(10.99m);
+        Assert.Equal(111.00m, repository.BalanceAmount);
+
+        await service.TakeMoney(0.50m);
+        Assert.Equal(110.50m, repository.BalanceAmount);
+    }
+
+    [Fact]
     public async Task SuccessTakingMoney()
     {
         var mockAdapter = new MockAdapter(1000);
