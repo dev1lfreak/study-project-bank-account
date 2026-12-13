@@ -1,7 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
 using BankAccount.Application.Repositories;
-using BankAccount.Application.Services.Abstractions;
 
 namespace BankAccount.UnitTests;
 
@@ -26,14 +25,14 @@ public class FakeBankAccountRepository : IBankAccountRepository
     }
 
     public Task<TransactionResult> GetBalanceAsync(
-        ICurrentUser user,
+        long accountId,
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult<TransactionResult>(new TransactionResult.Balance(BalanceAmount));
     }
 
     public Task<TransactionResult> WithdrawAsync(
-        ICurrentUser user,
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -42,7 +41,7 @@ public class FakeBankAccountRepository : IBankAccountRepository
     }
 
     public Task<TransactionResult> DepositAsync(
-        ICurrentUser user,
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -51,7 +50,7 @@ public class FakeBankAccountRepository : IBankAccountRepository
     }
 
     public Task<TransactionResult> GetTransactionsAsync(
-        ICurrentUser user,
+        long accountId,
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult<TransactionResult>(new TransactionResult.TransactionHistory([]));

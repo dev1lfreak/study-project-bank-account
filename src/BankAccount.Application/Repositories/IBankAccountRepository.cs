@@ -1,5 +1,3 @@
-using BankAccount.Application.Services.Abstractions;
-
 namespace BankAccount.Application.Repositories;
 
 public interface IBankAccountRepository
@@ -10,20 +8,20 @@ public interface IBankAccountRepository
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> GetBalanceAsync(
-        ICurrentUser user,
+        long accountId,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> WithdrawAsync(
-        ICurrentUser user,
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> DepositAsync(
-        ICurrentUser user,
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> GetTransactionsAsync(
-        ICurrentUser user,
+        long accountId,
         CancellationToken cancellationToken = default);
 }

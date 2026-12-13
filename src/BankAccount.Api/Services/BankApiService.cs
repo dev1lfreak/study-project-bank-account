@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using BankAccount.Api.Dtos;
-using BankAccount.Application.Entities;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
 using BankAccount.Application.Services.Application;
@@ -51,7 +50,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).GetBalanceAsync(cancellationToken);
+        return new TransactionService(_bankAccountRepository).GetBalanceAsync(request.Id, cancellationToken);
     }
 
     public Task<TransactionResult> WithdrawAsync(
@@ -59,7 +58,8 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).WithdrawAsync(
+        return new TransactionService(_bankAccountRepository).WithdrawAsync(
+            request.Id,
             request.Amount,
             cancellationToken);
     }
@@ -69,7 +69,8 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).DepositAsync(
+        return new TransactionService(_bankAccountRepository).DepositAsync(
+            request.Id,
             request.Amount,
             cancellationToken);
     }
@@ -79,19 +80,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).GetTransactionsAsync(cancellationToken);
-    }
-
-    private TransactionService CreateTransactionService(LoginRequest request)
-    {
-        var currentUser = new CurrentUser(new Account.User(request.Id, request.Password));
-        return new TransactionService(_bankAccountRepository, currentUser);
-    }
-
-    private TransactionService CreateTransactionService(MoneyOperationRequest request)
-    {
-        var currentUser = new CurrentUser(new Account.User(request.Id, request.Password));
-        return new TransactionService(_bankAccountRepository, currentUser);
+        return new TransactionService(_bankAccountRepository).GetTransactionsAsync(request.Id, cancellationToken);
     }
 
     private static void Validate(object request)

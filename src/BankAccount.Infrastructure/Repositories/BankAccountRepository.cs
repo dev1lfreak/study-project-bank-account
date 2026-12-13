@@ -1,7 +1,6 @@
 using BankAccount.Application.Entities;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
-using BankAccount.Application.Services.Abstractions;
 using BankAccount.Infrastructure.Persistence;
 using BankAccount.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -41,17 +40,12 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
     }
 
     public async Task<TransactionResult> GetBalanceAsync(
-        ICurrentUser user,
+        long accountId,
         CancellationToken cancellationToken = default)
     {
-        if (user.User is null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
         decimal? balance = await context.BankAccounts
             .AsNoTracking()
-            .Where(account => account.Id == user.User.Id)
+            .Where(account => account.Id == accountId)
             .Select(account => (decimal?)account.Balance)
             .SingleOrDefaultAsync(cancellationToken);
 
@@ -61,7 +55,7 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
     }
 
     public async Task<TransactionResult> WithdrawAsync(
-        ICurrentUser user,
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -70,17 +64,12 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
             return new TransactionResult.InvalidInput();
         }
 
-        if (user.User is null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
 
         int updated = await context.BankAccounts
             .Where(account =>
-                account.Id == user.User.Id
+                account.Id == accountId
                 && account.Balance >= amount)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(
@@ -92,14 +81,14 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
         {
             bool accountExists = await context.BankAccounts
                 .AsNoTracking()
-                .AnyAsync(account => account.Id == user.User.Id, cancellationToken);
+                .AnyAsync(account => account.Id == accountId, cancellationToken);
 
             return accountExists
                 ? new TransactionResult.InsufficientFunds()
                 : new TransactionResult.AccountNotFound();
         }
 
-        context.Transactions.Add(CreateTransaction(user.User.Id, OperationType.Withdrawal, amount));
+        context.Transactions.Add(CreateTransaction(accountId, OperationType.Withdrawal, amount));
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
@@ -107,7 +96,7 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
     }
 
     public async Task<TransactionResult> DepositAsync(
-        ICurrentUser user,
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -116,16 +105,11 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
             return new TransactionResult.InvalidInput();
         }
 
-        if (user.User is null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
 
         int updated = await context.BankAccounts
-            .Where(account => account.Id == user.User.Id)
+            .Where(account => account.Id == accountId)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(
                     account => account.Balance,
@@ -137,7 +121,7 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
             return new TransactionResult.AccountNotFound();
         }
 
-        context.Transactions.Add(CreateTransaction(user.User.Id, OperationType.Deposit, amount));
+        context.Transactions.Add(CreateTransaction(accountId, OperationType.Deposit, amount));
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
@@ -145,17 +129,12 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
     }
 
     public async Task<TransactionResult> GetTransactionsAsync(
-        ICurrentUser user,
+        long accountId,
         CancellationToken cancellationToken = default)
     {
-        if (user.User is null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
         List<TransactionEntity> entities = await context.Transactions
             .AsNoTracking()
-            .Where(transaction => transaction.BankAccountId == user.User.Id)
+            .Where(transaction => transaction.BankAccountId == accountId)
             .OrderBy(transaction => transaction.CreatedAt)
             .ToListAsync(cancellationToken);
 

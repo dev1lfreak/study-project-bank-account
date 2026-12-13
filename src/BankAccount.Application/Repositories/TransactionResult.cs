@@ -18,7 +18,5 @@ public abstract record TransactionResult
 
     public sealed record TransactionHistory(IList<Transaction> Transactions) : TransactionResult;
 
-    public sealed record MissingCurrentUser : TransactionResult;
-
     public sealed record AccountNotFound : TransactionResult;
 }

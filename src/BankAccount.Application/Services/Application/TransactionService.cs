@@ -3,29 +3,13 @@ using BankAccount.Application.Services.Abstractions;
 
 namespace BankAccount.Application.Services.Application;
 
-public class TransactionService : ITransactionService
+public sealed class TransactionService(IBankAccountRepository repository) : ITransactionService
 {
-    private readonly IBankAccountRepository _repository;
-    private readonly ICurrentUser? _user;
-
-    public TransactionService(IBankAccountRepository repository, ICurrentUser user)
-    {
-        _repository = repository;
-        _user = user;
-    }
-
-    public async Task<TransactionResult> GetBalanceAsync(
-        CancellationToken cancellationToken = default)
-    {
-        if (_user != null)
-        {
-            return await _repository.GetBalanceAsync(_user, cancellationToken);
-        }
-
-        return new TransactionResult.MissingCurrentUser();
-    }
+    public Task<TransactionResult> GetBalanceAsync(long accountId, CancellationToken cancellationToken = default) =>
+        repository.GetBalanceAsync(accountId, cancellationToken);
 
     public async Task<TransactionResult> WithdrawAsync(
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -34,12 +18,7 @@ public class TransactionService : ITransactionService
             return new TransactionResult.InvalidInput();
         }
 
-        if (_user == null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
-        TransactionResult balanceResult = await _repository.GetBalanceAsync(_user, cancellationToken);
+        TransactionResult balanceResult = await repository.GetBalanceAsync(accountId, cancellationToken);
         if (balanceResult is not TransactionResult.Balance balance)
         {
             return balanceResult;
@@ -50,10 +29,11 @@ public class TransactionService : ITransactionService
             return new TransactionResult.InsufficientFunds();
         }
 
-        return await _repository.WithdrawAsync(_user, amount, cancellationToken);
+        return await repository.WithdrawAsync(accountId, amount, cancellationToken);
     }
 
     public async Task<TransactionResult> DepositAsync(
+        long accountId,
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -62,22 +42,9 @@ public class TransactionService : ITransactionService
             return new TransactionResult.InvalidInput();
         }
 
-        if (_user == null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
-        return await _repository.DepositAsync(_user, amount, cancellationToken);
+        return await repository.DepositAsync(accountId, amount, cancellationToken);
     }
 
-    public async Task<TransactionResult> GetTransactionsAsync(
-        CancellationToken cancellationToken = default)
-    {
-        if (_user == null)
-        {
-            return new TransactionResult.MissingCurrentUser();
-        }
-
-        return await _repository.GetTransactionsAsync(_user, cancellationToken);
-    }
+    public Task<TransactionResult> GetTransactionsAsync(long accountId, CancellationToken cancellationToken = default) =>
+        repository.GetTransactionsAsync(accountId, cancellationToken);
 }

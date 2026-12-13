@@ -93,7 +93,7 @@ public static class AccountEndpoints
             {
                 TransactionResult.Balance balance => TypedResults.Ok(
                     new BalanceResponse(balance.Amount)),
-                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
+                TransactionResult.AccountNotFound => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -126,7 +126,7 @@ public static class AccountEndpoints
                 TransactionResult.InsufficientFunds => TypedResults.Problem(
                     statusCode: StatusCodes.Status400BadRequest,
                     title: "Insufficient funds"),
-                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
+                TransactionResult.AccountNotFound => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -156,7 +156,7 @@ public static class AccountEndpoints
             {
                 TransactionResult.Success => TypedResults.Ok(
                     new OperationResponse("Money replenished")),
-                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
+                TransactionResult.AccountNotFound => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -199,7 +199,7 @@ public static class AccountEndpoints
                             transaction.Amount,
                             new DateTimeOffset(transaction.CreatedAt)))
                         .ToList())),
-                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
+                TransactionResult.AccountNotFound => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(

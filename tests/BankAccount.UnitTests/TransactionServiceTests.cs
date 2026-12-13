@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using BankAccount.Application.Entities;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services.Application;
 using Xunit;
@@ -17,10 +16,10 @@ public class TransactionServiceTests
     public async Task InvalidAmountsLeaveBalanceUnchangedAsync(decimal amount)
     {
         var repository = new FakeBankAccountRepository(100m);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        Assert.IsType<TransactionResult.InvalidInput>(await service.WithdrawAsync(amount));
-        Assert.IsType<TransactionResult.InvalidInput>(await service.DepositAsync(amount));
+        Assert.IsType<TransactionResult.InvalidInput>(await service.WithdrawAsync(1, amount));
+        Assert.IsType<TransactionResult.InvalidInput>(await service.DepositAsync(1, amount));
         Assert.Equal(100m, repository.BalanceAmount);
     }
 
@@ -29,11 +28,11 @@ public class TransactionServiceTests
     public async Task ValidAmountsCanBeDepositedAndWithdrawnAsync(decimal amount)
     {
         var repository = new FakeBankAccountRepository(0m);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        Assert.IsType<TransactionResult.Success>(await service.DepositAsync(amount));
+        Assert.IsType<TransactionResult.Success>(await service.DepositAsync(1, amount));
         Assert.Equal(amount, repository.BalanceAmount);
-        Assert.IsType<TransactionResult.Success>(await service.WithdrawAsync(amount));
+        Assert.IsType<TransactionResult.Success>(await service.WithdrawAsync(1, amount));
         Assert.Equal(0m, repository.BalanceAmount);
     }
 
@@ -41,12 +40,12 @@ public class TransactionServiceTests
     public async Task MoneyOperationsPreserveFractionalBalancesAsync()
     {
         var repository = new FakeBankAccountRepository(100.01m);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        await service.DepositAsync(10.99m);
+        await service.DepositAsync(1, 10.99m);
         Assert.Equal(111.00m, repository.BalanceAmount);
 
-        await service.WithdrawAsync(0.50m);
+        await service.WithdrawAsync(1, 0.50m);
         Assert.Equal(110.50m, repository.BalanceAmount);
     }
 
@@ -54,9 +53,9 @@ public class TransactionServiceTests
     public async Task SuccessfulWithdrawalAsync()
     {
         var repository = new FakeBankAccountRepository(1000);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        TransactionResult result = await service.WithdrawAsync(500);
+        TransactionResult result = await service.WithdrawAsync(1, 500);
 
         Assert.IsType<TransactionResult.Success>(result);
         Assert.Equal(500, repository.BalanceAmount);
@@ -66,9 +65,9 @@ public class TransactionServiceTests
     public async Task WithdrawalWithInsufficientFundsAsync()
     {
         var repository = new FakeBankAccountRepository(1000);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        TransactionResult result = await service.WithdrawAsync(1100);
+        TransactionResult result = await service.WithdrawAsync(1, 1100);
 
         Assert.IsType<TransactionResult.InsufficientFunds>(result);
         Assert.Equal(1000, repository.BalanceAmount);
@@ -78,9 +77,9 @@ public class TransactionServiceTests
     public async Task SuccessfulDepositAsync()
     {
         var repository = new FakeBankAccountRepository(1000);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        TransactionResult result = await service.DepositAsync(1100);
+        TransactionResult result = await service.DepositAsync(1, 1100);
 
         Assert.IsType<TransactionResult.Success>(result);
         Assert.Equal(2100, repository.BalanceAmount);
@@ -90,9 +89,9 @@ public class TransactionServiceTests
     public async Task RejectsInvalidWithdrawalAmountAsync()
     {
         var repository = new FakeBankAccountRepository(1000);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        TransactionResult result = await service.WithdrawAsync(0);
+        TransactionResult result = await service.WithdrawAsync(1, 0);
 
         Assert.IsType<TransactionResult.InvalidInput>(result);
         Assert.Equal(1000, repository.BalanceAmount);
@@ -102,14 +101,11 @@ public class TransactionServiceTests
     public async Task RejectsInvalidDepositAmountAsync()
     {
         var repository = new FakeBankAccountRepository(1000);
-        var service = CreateService(repository);
+        var service = new TransactionService(repository);
 
-        TransactionResult result = await service.DepositAsync(-1);
+        TransactionResult result = await service.DepositAsync(1, -1);
 
         Assert.IsType<TransactionResult.InvalidInput>(result);
         Assert.Equal(1000, repository.BalanceAmount);
     }
-
-    private static TransactionService CreateService(FakeBankAccountRepository repository) =>
-        new(repository, new CurrentUser(new Account.User(1, "password")));
 }
