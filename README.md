@@ -28,13 +28,13 @@ BankAccount.Api -> BankAccount.Infrastructure -> BankAccount.Application
 
 1. Установите .NET 8 SDK и Docker.
 
-2. Запустите PostgreSQL:
+2. Скопируйте `.env.example` в `.env` в корне проекта, задайте `POSTGRES_PASSWORD` и запустите PostgreSQL:
 
 ```bash
-docker compose -f src/BankAccount.Infrastructure/docker/docker-compose.yaml up -d
+docker compose --env-file .env -f src/BankAccount.Infrastructure/docker/docker-compose.yaml up -d
 ```
 
-3. Восстановите и запустите API:
+3. Для запуска без Docker задайте в окружении API тот же `POSTGRES_PASSWORD` и остальные изменённые переменные из `.env`. Затем выполните:
 
 ```bash
 dotnet restore BankAccount.sln
@@ -43,7 +43,9 @@ dotnet run --project src/BankAccount.Api/BankAccount.Api.csproj
 
 API будет доступен по адресу `http://localhost:5129`. Swagger UI открывается по адресу `http://localhost:5129/swagger`.
 
-Строка подключения находится в `src/BankAccount.Api/appsettings.json`. При запуске приложение автоматически применяет EF Core migrations.
+API и инструменты EF Core используют общие настройки PostgreSQL. Полная строка подключения
+`ConnectionStrings__BankDatabase` имеет приоритет над переменными `POSTGRES_*`.
+При запуске приложение автоматически применяет миграции EF Core.
 
 ### Схема базы данных
 

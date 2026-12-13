@@ -11,8 +11,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        string connectionString = configuration.GetConnectionString("BankDatabase")
-            ?? throw new InvalidOperationException("BankDatabase connection string is not configured.");
+        string connectionString = BankDatabaseConfiguration.Resolve(configuration.GetConnectionString("BankDatabase"));
 
         services.AddDbContext<BankDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IBankAccountRepository, BankAccountRepository>();

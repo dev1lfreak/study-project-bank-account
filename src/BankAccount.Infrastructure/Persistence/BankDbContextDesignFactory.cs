@@ -6,8 +6,8 @@ public sealed class BankDbContextDesignFactory : IDesignTimeDbContextFactory<Ban
 {
     public BankDbContext CreateDbContext(string[] args)
     {
-        string connectionString = Environment.GetEnvironmentVariable("BANK_DATABASE")
-            ?? "Host=localhost;Port=6432;Username=postgres;Password=postgres;Database=postgres";
+        string connectionString = BankDatabaseConfiguration.Resolve(
+            Environment.GetEnvironmentVariable("ConnectionStrings__BankDatabase"));
 
         return BankDbContextFactory.Create(connectionString);
     }
