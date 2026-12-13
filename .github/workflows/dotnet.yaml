@@ -17,10 +17,10 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore dependencies
-        run: dotnet restore Dev1lfreak.sln
+        run: dotnet restore BankAccount.sln
 
       - name: Build
-        run: dotnet build Dev1lfreak.sln --no-restore
+        run: dotnet build BankAccount.sln --no-restore
 
       - name: Test
-        run: dotnet test Dev1lfreak.sln --no-build --verbosity normal
+        run: dotnet test BankAccount.sln --no-build --verbosity normal

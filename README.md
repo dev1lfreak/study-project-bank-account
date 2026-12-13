@@ -30,19 +30,19 @@ API -> Application -> DataBase
 2. Запустите PostgreSQL:
 
 ```bash
-docker compose -f src/Lab5/DataBase/ConnectDataBase/docker/docker-compose.yaml up -d
+docker compose -f src/DataBase/ConnectDataBase/docker/docker-compose.yaml up -d
 ```
 
 3. Восстановите и запустите API:
 
 ```bash
-dotnet restore Dev1lfreak.sln
-dotnet run --project src/Lab5/Api/Api.csproj
+dotnet restore BankAccount.sln
+dotnet run --project src/Api/Api.csproj
 ```
 
 API будет доступен по адресу `http://localhost:5129`. Swagger UI открывается по адресу `http://localhost:5129/swagger`.
 
-Строка подключения находится в `src/Lab5/Api/appsettings.json`. При запуске приложение автоматически применяет EF Core migrations.
+Строка подключения находится в `src/Api/appsettings.json`. При запуске приложение автоматически применяет EF Core migrations.
 
 ### Обновление существующей базы
 
