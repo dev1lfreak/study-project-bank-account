@@ -31,10 +31,11 @@ BankAccount.Api -> BankAccount.Infrastructure -> BankAccount.Application
 2. Скопируйте `.env.example` в `.env` в корне проекта, задайте `POSTGRES_PASSWORD` и запустите PostgreSQL:
 
 ```bash
-docker compose up -d postgres
+docker compose up --build --wait
 ```
 
-3. Для запуска без Docker задайте в окружении API тот же `POSTGRES_PASSWORD` и остальные изменённые переменные из `.env`. Затем выполните:
+Для запуска API через .NET SDK поднимите только БД командой `docker compose up -d postgres`.
+Задайте в окружении API тот же `POSTGRES_PASSWORD` и остальные изменённые переменные PostgreSQL из `.env`. Затем выполните:
 
 ```bash
 dotnet restore BankAccount.sln
