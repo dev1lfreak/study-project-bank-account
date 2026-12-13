@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BankAccount.Infrastructure.ConnectDataBase.Migrations
+namespace BankAccount.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
     public partial class PasswordHash : Migration

@@ -1,4 +1,4 @@
-namespace BankAccount.Infrastructure.ConnectDataBase.Entities;
+namespace BankAccount.Infrastructure.Persistence.Entities;
 
 public sealed class TransactionEntity
 {

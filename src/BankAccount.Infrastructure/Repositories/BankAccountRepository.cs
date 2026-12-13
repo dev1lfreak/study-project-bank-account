@@ -2,20 +2,20 @@ using BankAccount.Application.Entities;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
 using BankAccount.Application.Services.Abstractions;
-using BankAccount.Infrastructure.ConnectDataBase;
-using BankAccount.Infrastructure.ConnectDataBase.Entities;
+using BankAccount.Infrastructure.Persistence;
+using BankAccount.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 
-namespace BankAccount.Infrastructure.PostgreSqlRepositories;
+namespace BankAccount.Infrastructure.Repositories;
 
-public class PostgreBankAccountRepository : IBankAccountRepository
+public class BankAccountRepository : IBankAccountRepository
 {
     private readonly string _connectionString;
     private readonly IPasswordHasher _passwordHasher;
 
-    public PostgreBankAccountRepository(
+    public BankAccountRepository(
         string connectionString,
         IPasswordHasher passwordHasher)
     {

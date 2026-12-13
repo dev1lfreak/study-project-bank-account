@@ -1,17 +1,17 @@
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
 using BankAccount.Application.Services.Abstractions;
-using BankAccount.Infrastructure.ConnectDataBase;
+using BankAccount.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace BankAccount.Infrastructure.PostgreSqlRepositories;
+namespace BankAccount.Infrastructure.Repositories;
 
-public class PostgreLoginRepository : ILoginRepository
+public class LoginRepository : ILoginRepository
 {
     private readonly string _connectionString;
     private readonly IPasswordHasher _passwordHasher;
 
-    public PostgreLoginRepository(
+    public LoginRepository(
         string connectionString,
         IPasswordHasher passwordHasher)
     {

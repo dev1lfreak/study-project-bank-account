@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace BankAccount.Infrastructure.ConnectDataBase.Migrations;
+namespace BankAccount.Infrastructure.Persistence;
 
 public class InitialMigrations
 {

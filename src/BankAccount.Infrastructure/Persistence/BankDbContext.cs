@@ -1,7 +1,7 @@
-using BankAccount.Infrastructure.ConnectDataBase.Entities;
+using BankAccount.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace BankAccount.Infrastructure.ConnectDataBase;
+namespace BankAccount.Infrastructure.Persistence;
 
 public sealed class BankDbContext : DbContext
 {

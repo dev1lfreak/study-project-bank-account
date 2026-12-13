@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace BankAccount.Infrastructure.ConnectDataBase;
+namespace BankAccount.Infrastructure.Persistence;
 
 public static class BankDbContextFactory
 {

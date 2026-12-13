@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace BankAccount.Infrastructure.ConnectDataBase.Migrations;
+namespace BankAccount.Infrastructure.Persistence.Migrations;
 
 [DbContext(typeof(BankDbContext))]
 [Migration("20261213080000_RemovePasswordHashDefault")]

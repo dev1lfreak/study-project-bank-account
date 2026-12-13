@@ -31,7 +31,7 @@ BankAccount.Api -> BankAccount.Infrastructure -> BankAccount.Application
 2. Запустите PostgreSQL:
 
 ```bash
-docker compose -f src/BankAccount.Infrastructure/ConnectDataBase/docker/docker-compose.yaml up -d
+docker compose -f src/BankAccount.Infrastructure/docker/docker-compose.yaml up -d
 ```
 
 3. Восстановите и запустите API:

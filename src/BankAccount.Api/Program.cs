@@ -4,8 +4,8 @@ using BankAccount.Api.Services;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services.Abstractions;
 using BankAccount.Application.Services.Application;
-using BankAccount.Infrastructure.ConnectDataBase.Migrations;
-using BankAccount.Infrastructure.PostgreSqlRepositories;
+using BankAccount.Infrastructure.Persistence;
+using BankAccount.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,11 +16,11 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddSingleton<IBankAccountRepository>(
-    provider => new PostgreBankAccountRepository(
+    provider => new BankAccountRepository(
         connectionString,
         provider.GetRequiredService<IPasswordHasher>()));
 builder.Services.AddSingleton<ILoginRepository>(
-    provider => new PostgreLoginRepository(
+    provider => new LoginRepository(
         connectionString,
         provider.GetRequiredService<IPasswordHasher>()));
 builder.Services.AddScoped<IBankApiService, BankApiService>();

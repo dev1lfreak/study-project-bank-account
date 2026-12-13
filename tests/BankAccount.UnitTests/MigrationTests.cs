@@ -1,4 +1,4 @@
-using BankAccount.Infrastructure.ConnectDataBase;
+using BankAccount.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Xunit;

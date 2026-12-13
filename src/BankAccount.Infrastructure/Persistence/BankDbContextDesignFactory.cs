@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace BankAccount.Infrastructure.ConnectDataBase;
+namespace BankAccount.Infrastructure.Persistence;
 
 public sealed class BankDbContextDesignFactory : IDesignTimeDbContextFactory<BankDbContext>
 {
