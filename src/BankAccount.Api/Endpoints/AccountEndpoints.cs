@@ -1,7 +1,9 @@
+using BankAccount.Api.Authentication;
 using BankAccount.Api.Dtos;
 using BankAccount.Api.Services;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,7 +47,7 @@ public static class AccountEndpoints
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status409Conflict);
 
-        accounts.MapPost("/login", async Task<Results<Ok<AccountResponse>, ProblemHttpResult>> (
+        accounts.MapPost("/login", async Task<Results<SignInHttpResult, ProblemHttpResult>> (
             LoginRequest request,
             IBankApiService service,
             CancellationToken cancellationToken) =>
@@ -54,7 +56,7 @@ public static class AccountEndpoints
 
             return result switch
             {
-                LoginResult.Success => TypedResults.Ok(new AccountResponse(request.Id)),
+                LoginResult.Success => TypedResults.SignIn(AccountAuthentication.CreatePrincipal(request.Id)),
                 LoginResult.LoginError => TypedResults.Problem(
                     statusCode: StatusCodes.Status401Unauthorized,
                     title: "Invalid credentials"),
@@ -68,8 +70,8 @@ public static class AccountEndpoints
         })
             .WithName("Login")
             .WithSummary("Login to a bank account")
-            .WithDescription("Checks account identifier and password.")
-            .Produces<AccountResponse>(StatusCodes.Status200OK)
+            .WithDescription("Returns a bearer token after verifying the account credentials.")
+            .Produces<AccessTokenResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized);
 

@@ -1,3 +1,4 @@
+using BankAccount.Api.Authentication;
 using BankAccount.Api.Endpoints;
 using BankAccount.Api.Middleware;
 using BankAccount.Api.Services;
@@ -7,6 +8,7 @@ using BankAccount.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddAccountAuthentication();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
@@ -24,6 +26,8 @@ await app.Services.MigrateDatabaseAsync();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
