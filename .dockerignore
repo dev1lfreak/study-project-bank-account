@@ -1,0 +1,12 @@
+**
+!Directory.Build.props
+!Directory.Packages.props
+!.editorconfig
+!src/
+!src/**/
+!src/**/*.cs
+!src/**/*.csproj
+!src/**/appsettings*.json
+**/bin/
+**/obj/
+**/.env*
