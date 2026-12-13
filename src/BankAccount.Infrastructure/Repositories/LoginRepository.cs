@@ -6,19 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BankAccount.Infrastructure.Repositories;
 
-public class LoginRepository : ILoginRepository
+public sealed class LoginRepository(BankDbContext context, IPasswordHasher passwordHasher) : ILoginRepository
 {
-    private readonly string _connectionString;
-    private readonly IPasswordHasher _passwordHasher;
-
-    public LoginRepository(
-        string connectionString,
-        IPasswordHasher passwordHasher)
-    {
-        _connectionString = connectionString;
-        _passwordHasher = passwordHasher;
-    }
-
     public async Task<LoginResult> LoginAsync(
         long id,
         string password,
@@ -29,7 +18,6 @@ public class LoginRepository : ILoginRepository
             return new LoginResult.InvalidInput();
         }
 
-        await using BankDbContext context = BankDbContextFactory.Create(_connectionString);
         string? passwordHash = await context.BankAccounts
             .AsNoTracking()
             .Where(account => account.Id == id)
@@ -37,7 +25,7 @@ public class LoginRepository : ILoginRepository
             .SingleOrDefaultAsync(cancellationToken);
 
         if (passwordHash is null
-            || _passwordHasher.VerifyPassword(password, passwordHash) is false)
+            || passwordHasher.VerifyPassword(password, passwordHash) is false)
         {
             return new LoginResult.LoginError();
         }

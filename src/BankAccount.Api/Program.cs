@@ -6,6 +6,7 @@ using BankAccount.Application.Services.Abstractions;
 using BankAccount.Application.Services.Application;
 using BankAccount.Infrastructure.Persistence;
 using BankAccount.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,21 +16,20 @@ string connectionString = builder.Configuration.GetConnectionString("BankDatabas
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
-builder.Services.AddSingleton<IBankAccountRepository>(
-    provider => new BankAccountRepository(
-        connectionString,
-        provider.GetRequiredService<IPasswordHasher>()));
-builder.Services.AddSingleton<ILoginRepository>(
-    provider => new LoginRepository(
-        connectionString,
-        provider.GetRequiredService<IPasswordHasher>()));
+builder.Services.AddDbContext<BankDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddScoped<IBankAccountRepository, BankAccountRepository>();
+builder.Services.AddScoped<ILoginRepository, LoginRepository>();
 builder.Services.AddScoped<IBankApiService, BankApiService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-new InitialMigrations(connectionString).Initialize();
+await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
+{
+    BankDbContext context = scope.ServiceProvider.GetRequiredService<BankDbContext>();
+    await context.Database.MigrateAsync();
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

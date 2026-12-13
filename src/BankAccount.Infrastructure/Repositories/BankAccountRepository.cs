@@ -10,19 +10,8 @@ using Npgsql;
 
 namespace BankAccount.Infrastructure.Repositories;
 
-public class BankAccountRepository : IBankAccountRepository
+public sealed class BankAccountRepository(BankDbContext context, IPasswordHasher passwordHasher) : IBankAccountRepository
 {
-    private readonly string _connectionString;
-    private readonly IPasswordHasher _passwordHasher;
-
-    public BankAccountRepository(
-        string connectionString,
-        IPasswordHasher passwordHasher)
-    {
-        _connectionString = connectionString;
-        _passwordHasher = passwordHasher;
-    }
-
     public async Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
         string password,
@@ -33,11 +22,10 @@ public class BankAccountRepository : IBankAccountRepository
             return new TransactionResult.InvalidInput();
         }
 
-        await using BankDbContext context = CreateContext();
         context.BankAccounts.Add(new BankAccountEntity
         {
             Id = bankAccountId,
-            PasswordHash = _passwordHasher.HashPassword(password),
+            PasswordHash = passwordHasher.HashPassword(password),
             Balance = 0,
         });
 
@@ -66,7 +54,6 @@ public class BankAccountRepository : IBankAccountRepository
             return new TransactionResult.MissingCurrentUser();
         }
 
-        await using BankDbContext context = CreateContext();
         decimal? balance = await context.BankAccounts
             .AsNoTracking()
             .Where(account => account.Id == user.User.Id)
@@ -93,7 +80,6 @@ public class BankAccountRepository : IBankAccountRepository
             return new TransactionResult.MissingCurrentUser();
         }
 
-        await using BankDbContext context = CreateContext();
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -140,7 +126,6 @@ public class BankAccountRepository : IBankAccountRepository
             return new TransactionResult.MissingCurrentUser();
         }
 
-        await using BankDbContext context = CreateContext();
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -173,7 +158,6 @@ public class BankAccountRepository : IBankAccountRepository
             return new TransactionResult.MissingCurrentUser();
         }
 
-        await using BankDbContext context = CreateContext();
         List<TransactionEntity> entities = await context.Transactions
             .AsNoTracking()
             .Where(transaction => transaction.BankAccountId == user.User.Id)
@@ -189,11 +173,6 @@ public class BankAccountRepository : IBankAccountRepository
             .ToList();
 
         return new TransactionResult.TransactionHistory(operations);
-    }
-
-    private BankDbContext CreateContext()
-    {
-        return BankDbContextFactory.Create(_connectionString);
     }
 
     private static TransactionEntity CreateTransaction(long accountId, string operationType, decimal amount)
