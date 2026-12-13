@@ -4,6 +4,8 @@ using BankAccount.Api.Dtos;
 using BankAccount.Api.Services;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
+using BankAccount.Application.Services.Abstractions;
+using BankAccount.Application.Services.Application;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -17,11 +19,13 @@ public static class AccountEndpoints
 
         accounts.MapPost("", async Task<Results<Created<AccountResponse>, ProblemHttpResult>> (
             CreateAccountRequest request,
-            IBankApiService service,
+            AccountService service,
             CancellationToken cancellationToken) =>
         {
+            RequestValidator.Validate(request);
             TransactionResult result = await service.CreateAccountAsync(
-                request,
+                request.Id,
+                request.Password,
                 cancellationToken);
 
             return result switch
@@ -49,10 +53,11 @@ public static class AccountEndpoints
 
         accounts.MapPost("/login", async Task<Results<SignInHttpResult, ProblemHttpResult>> (
             LoginRequest request,
-            IBankApiService service,
+            ILoginService service,
             CancellationToken cancellationToken) =>
         {
-            LoginResult result = await service.LoginAsync(request, cancellationToken);
+            RequestValidator.Validate(request);
+            LoginResult result = await service.LoginAsync(request.Id, request.Password, cancellationToken);
 
             return result switch
             {
@@ -79,7 +84,7 @@ public static class AccountEndpoints
 
         authenticated.MapGet("/me/balance", async Task<Results<Ok<BalanceResponse>, ProblemHttpResult>> (
             ClaimsPrincipal user,
-            IBankApiService service,
+            ITransactionService service,
             CancellationToken cancellationToken) =>
         {
             TransactionResult result = await service.GetBalanceAsync(
@@ -111,12 +116,13 @@ public static class AccountEndpoints
         authenticated.MapPost("/take", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
             ClaimsPrincipal user,
             MoneyOperationRequest request,
-            IBankApiService service,
+            ITransactionService service,
             CancellationToken cancellationToken) =>
         {
+            RequestValidator.Validate(request);
             TransactionResult result = await service.WithdrawAsync(
                 user.GetAccountId(),
-                request,
+                request.Amount,
                 cancellationToken);
 
             return result switch
@@ -147,12 +153,13 @@ public static class AccountEndpoints
         authenticated.MapPost("/replenish", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
             ClaimsPrincipal user,
             MoneyOperationRequest request,
-            IBankApiService service,
+            ITransactionService service,
             CancellationToken cancellationToken) =>
         {
+            RequestValidator.Validate(request);
             TransactionResult result = await service.DepositAsync(
                 user.GetAccountId(),
-                request,
+                request.Amount,
                 cancellationToken);
 
             return result switch
@@ -179,7 +186,7 @@ public static class AccountEndpoints
 
         authenticated.MapGet("/me/history", async Task<Results<Ok<TransactionHistoryResponse>, ProblemHttpResult>> (
             ClaimsPrincipal user,
-            IBankApiService service,
+            ITransactionService service,
             CancellationToken cancellationToken) =>
         {
             TransactionResult result = await service.GetTransactionsAsync(

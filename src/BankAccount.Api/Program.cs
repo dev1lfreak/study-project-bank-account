@@ -1,7 +1,6 @@
 using BankAccount.Api.Authentication;
 using BankAccount.Api.Endpoints;
 using BankAccount.Api.Middleware;
-using BankAccount.Api.Services;
 using BankAccount.Application.Services.Abstractions;
 using BankAccount.Application.Services.Application;
 using BankAccount.Infrastructure;
@@ -17,7 +16,6 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<ILoginService, LoginService>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
-builder.Services.AddScoped<IBankApiService, BankApiService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {

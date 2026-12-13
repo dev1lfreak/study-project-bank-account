@@ -4,7 +4,8 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using BankAccount.Api.Authentication;
 using BankAccount.Api.Endpoints;
-using BankAccount.Api.Services;
+using BankAccount.Application.Services.Abstractions;
+using BankAccount.Application.Services.Application;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -23,7 +24,9 @@ public class AuthenticationTests
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.Services.AddAccountAuthentication();
-        builder.Services.AddScoped<IBankApiService, BankApiService>();
+        builder.Services.AddScoped<AccountService>();
+        builder.Services.AddScoped<ILoginService, LoginService>();
+        builder.Services.AddScoped<ITransactionService, TransactionService>();
         await using WebApplication app = builder.Build();
         app.MapAccountEndpoints();
 

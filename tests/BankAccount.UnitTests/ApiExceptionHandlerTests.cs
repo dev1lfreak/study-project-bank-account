@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using BankAccount.Api.Dtos;
 using BankAccount.Api.Middleware;
 using BankAccount.Api.Services;
-using BankAccount.Application.Services.Application;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -22,14 +21,8 @@ public class ApiExceptionHandlerTests
     [InlineData("""{"amount":10.005}""")]
     public async Task InvalidAmountReturnsFieldErrorAsync(string json)
     {
-        var repository = new FakeBankAccountRepository(0);
-        var service = new BankApiService(
-            new AccountService(repository, new PasswordHasher()),
-            new LoginService(new FakeLoginRepository()),
-            new TransactionService(repository));
         var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
-        RequestValidationException exception = await Assert.ThrowsAsync<RequestValidationException>(
-            () => service.WithdrawAsync(1, request!, CancellationToken.None));
+        RequestValidationException exception = Assert.Throws<RequestValidationException>(() => RequestValidator.Validate(request!));
 
         var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance);
         var context = new DefaultHttpContext();
