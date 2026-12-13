@@ -59,6 +59,7 @@ public class TransactionServiceTests
 
         Assert.IsType<TransactionResult.Success>(result);
         Assert.Equal(500, repository.BalanceAmount);
+        Assert.Equal(0, repository.BalanceReadCount);
     }
 
     [Fact]
@@ -70,6 +71,7 @@ public class TransactionServiceTests
         TransactionResult result = await service.WithdrawAsync(1, 1100);
 
         Assert.IsType<TransactionResult.InsufficientFunds>(result);
+        Assert.Equal(0, repository.BalanceReadCount);
         Assert.Equal(1000, repository.BalanceAmount);
     }
 

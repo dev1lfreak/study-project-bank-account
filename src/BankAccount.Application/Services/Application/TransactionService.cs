@@ -18,17 +18,6 @@ public sealed class TransactionService(IBankAccountRepository repository) : ITra
             return new TransactionResult.InvalidInput();
         }
 
-        TransactionResult balanceResult = await repository.GetBalanceAsync(accountId, cancellationToken);
-        if (balanceResult is not TransactionResult.Balance balance)
-        {
-            return balanceResult;
-        }
-
-        if (balance.Amount < amount)
-        {
-            return new TransactionResult.InsufficientFunds();
-        }
-
         return await repository.WithdrawAsync(accountId, amount, cancellationToken);
     }
 

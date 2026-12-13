@@ -8,6 +8,8 @@ public class FakeBankAccountRepository : IBankAccountRepository
 {
     public string? CreatedPasswordHash { get; private set; }
 
+    public int BalanceReadCount { get; private set; }
+
     public decimal BalanceAmount { get; private set; }
 
     public FakeBankAccountRepository(decimal balance)
@@ -28,6 +30,7 @@ public class FakeBankAccountRepository : IBankAccountRepository
         long accountId,
         CancellationToken cancellationToken = default)
     {
+        BalanceReadCount++;
         return Task.FromResult<TransactionResult>(new TransactionResult.Balance(BalanceAmount));
     }
 
@@ -36,6 +39,11 @@ public class FakeBankAccountRepository : IBankAccountRepository
         decimal amount,
         CancellationToken cancellationToken = default)
     {
+        if (BalanceAmount < amount)
+        {
+            return Task.FromResult<TransactionResult>(new TransactionResult.InsufficientFunds());
+        }
+
         BalanceAmount -= amount;
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
