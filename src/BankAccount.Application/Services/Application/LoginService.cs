@@ -12,7 +12,7 @@ public class LoginService : ILoginService
         _repository = repository;
     }
 
-    public Task<LoginResult> Login(
+    public Task<LoginResult> LoginAsync(
         long id,
         string password,
         CancellationToken cancellationToken = default)
@@ -22,6 +22,6 @@ public class LoginService : ILoginService
             return Task.FromResult<LoginResult>(new LoginResult.InvalidInput());
         }
 
-        return _repository.Login(id, password, cancellationToken);
+        return _repository.LoginAsync(id, password, cancellationToken);
     }
 }

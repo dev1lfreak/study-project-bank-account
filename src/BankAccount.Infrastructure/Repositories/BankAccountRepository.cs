@@ -23,7 +23,7 @@ public class BankAccountRepository : IBankAccountRepository
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<TransactionResult> CreateAccount(
+    public async Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default)
@@ -57,7 +57,7 @@ public class BankAccountRepository : IBankAccountRepository
         return new TransactionResult.Success();
     }
 
-    public async Task<TransactionResult> GetBalance(
+    public async Task<TransactionResult> GetBalanceAsync(
         ICurrentUser user,
         CancellationToken cancellationToken = default)
     {
@@ -78,7 +78,7 @@ public class BankAccountRepository : IBankAccountRepository
             : new TransactionResult.Balance(balance.Value);
     }
 
-    public async Task<TransactionResult> Withdraw(
+    public async Task<TransactionResult> WithdrawAsync(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default)
@@ -125,7 +125,7 @@ public class BankAccountRepository : IBankAccountRepository
         return new TransactionResult.Success();
     }
 
-    public async Task<TransactionResult> Deposit(
+    public async Task<TransactionResult> DepositAsync(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default)
@@ -164,7 +164,7 @@ public class BankAccountRepository : IBankAccountRepository
         return new TransactionResult.Success();
     }
 
-    public async Task<TransactionResult> GetTransactions(
+    public async Task<TransactionResult> GetTransactionsAsync(
         ICurrentUser user,
         CancellationToken cancellationToken = default)
     {

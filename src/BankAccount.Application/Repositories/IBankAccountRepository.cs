@@ -4,26 +4,26 @@ namespace BankAccount.Application.Repositories;
 
 public interface IBankAccountRepository
 {
-    Task<TransactionResult> CreateAccount(
+    Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> GetBalance(
+    Task<TransactionResult> GetBalanceAsync(
         ICurrentUser user,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> Withdraw(
-        ICurrentUser user,
-        decimal amount,
-        CancellationToken cancellationToken = default);
-
-    Task<TransactionResult> Deposit(
+    Task<TransactionResult> WithdrawAsync(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> GetTransactions(
+    Task<TransactionResult> DepositAsync(
+        ICurrentUser user,
+        decimal amount,
+        CancellationToken cancellationToken = default);
+
+    Task<TransactionResult> GetTransactionsAsync(
         ICurrentUser user,
         CancellationToken cancellationToken = default);
 }

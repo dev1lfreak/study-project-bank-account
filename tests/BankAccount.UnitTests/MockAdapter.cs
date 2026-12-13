@@ -14,7 +14,7 @@ public class MockAdapter : IBankAccountRepository
         BalanceAmount = balance;
     }
 
-    public Task<TransactionResult> CreateAccount(
+    public Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default)
@@ -22,14 +22,14 @@ public class MockAdapter : IBankAccountRepository
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 
-    public Task<TransactionResult> GetBalance(
+    public Task<TransactionResult> GetBalanceAsync(
         ICurrentUser user,
         CancellationToken cancellationToken = default)
     {
         return Task.FromResult<TransactionResult>(new TransactionResult.Balance(BalanceAmount));
     }
 
-    public Task<TransactionResult> Withdraw(
+    public Task<TransactionResult> WithdrawAsync(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default)
@@ -38,7 +38,7 @@ public class MockAdapter : IBankAccountRepository
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 
-    public Task<TransactionResult> Deposit(
+    public Task<TransactionResult> DepositAsync(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default)
@@ -47,7 +47,7 @@ public class MockAdapter : IBankAccountRepository
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 
-    public Task<TransactionResult> GetTransactions(
+    public Task<TransactionResult> GetTransactionsAsync(
         ICurrentUser user,
         CancellationToken cancellationToken = default)
     {

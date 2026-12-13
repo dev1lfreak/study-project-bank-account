@@ -19,7 +19,7 @@ public class LoginRepository : ILoginRepository
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<LoginResult> Login(
+    public async Task<LoginResult> LoginAsync(
         long id,
         string password,
         CancellationToken cancellationToken = default)

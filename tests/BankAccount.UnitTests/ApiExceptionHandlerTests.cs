@@ -19,7 +19,7 @@ public class ApiExceptionHandlerTests
     [Theory]
     [InlineData("{}")]
     [InlineData("""{"id":-1,"password":"short","amount":10.005}""")]
-    public async Task InvalidRequestReturnsAllFieldErrors(string json)
+    public async Task InvalidRequestReturnsAllFieldErrorsAsync(string json)
     {
         var service = new BankApiService(new MockAdapter(0), new MockLoginAdapter());
         var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
@@ -42,7 +42,7 @@ public class ApiExceptionHandlerTests
     }
 
     [Fact]
-    public async Task UnexpectedInvalidOperationIsLeftToDefaultExceptionHandler()
+    public async Task UnexpectedInvalidOperationIsLeftToDefaultExceptionHandlerAsync()
     {
         var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance);
         var context = new DefaultHttpContext();

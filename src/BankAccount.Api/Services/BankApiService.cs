@@ -26,7 +26,7 @@ public sealed class BankApiService : IBankApiService
     {
         Validate(request);
         var transactionService = new TransactionService(_bankAccountRepository);
-        return transactionService.CreateAccount(
+        return transactionService.CreateAccountAsync(
             request.Id,
             request.Password,
             cancellationToken);
@@ -38,7 +38,7 @@ public sealed class BankApiService : IBankApiService
     {
         Validate(request);
         var loginService = new LoginService(_loginRepository);
-        return loginService.Login(
+        return loginService.LoginAsync(
             request.Id,
             request.Password,
             cancellationToken);
@@ -49,7 +49,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).GetBalance(cancellationToken);
+        return CreateTransactionService(request).GetBalanceAsync(cancellationToken);
     }
 
     public Task<TransactionResult> WithdrawAsync(
@@ -57,7 +57,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).Withdraw(
+        return CreateTransactionService(request).WithdrawAsync(
             request.Amount,
             cancellationToken);
     }
@@ -67,7 +67,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).Deposit(
+        return CreateTransactionService(request).DepositAsync(
             request.Amount,
             cancellationToken);
     }
@@ -77,7 +77,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return CreateTransactionService(request).GetTransactions(cancellationToken);
+        return CreateTransactionService(request).GetTransactionsAsync(cancellationToken);
     }
 
     private TransactionService CreateTransactionService(LoginRequest request)
