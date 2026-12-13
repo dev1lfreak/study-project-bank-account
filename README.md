@@ -156,3 +156,34 @@ PostgreSQL повторно проверяет условие для остат�
 Повторный HTTP-запрос считается новой операцией. Если клиент не получил ответ
 после успешной фиксации, повтор может изменить баланс ещё раз. Поддержки
 ключей идемпотентности пока нет.
+
+## Тестирование
+
+Для [BankAccount.UnitTests](tests/BankAccount.UnitTests) достаточно .NET 8 SDK.
+Docker, запущенное API и настройки базы данных не требуются.
+Из корня репозитория выполните те же шаги, что и [GitHub Actions](.github/workflows/dotnet.yaml).
+
+```sh
+dotnet restore BankAccount.sln
+dotnet build BankAccount.sln --no-restore
+dotnet test BankAccount.sln --no-build --verbosity normal
+```
+
+Для запуска только тестов денежных операций используйте фильтр xUnit через `dotnet test`.
+
+```sh
+dotnet test tests/BankAccount.UnitTests --filter "FullyQualifiedName~TransactionServiceTests"
+```
+
+| Область | Что проверяют тесты |
+| --- | --- |
+| [Денежные операции](tests/BankAccount.UnitTests/TransactionServiceTests.cs) и [Money](tests/BankAccount.UnitTests/MoneyTests.cs) | Границы сумм, копейки, недостаток средств и отсутствие отдельного чтения баланса перед списанием |
+| [Создание счёта](tests/BankAccount.UnitTests/AccountServiceTests.cs), [вход](tests/BankAccount.UnitTests/LoginServiceTests.cs) и [хеширование](tests/BankAccount.UnitTests/PasswordHasherTests.cs) | Отклонение некорректных данных, передача хеша в репозиторий и проверка пароля |
+| [Аутентификация](tests/BankAccount.UnitTests/AuthenticationTests.cs) и [ошибки API](tests/BankAccount.UnitTests/ApiExceptionHandlerTests.cs) | Требования авторизации маршрутов счетов, сохранение идентификатора в токене и формат ошибок валидации |
+| [Миграции](tests/BankAccount.UnitTests/MigrationTests.cs) | Описание таблицы счетов и SQL начальной миграции, сгенерированный EF Core |
+
+Сервисы работают с тестовыми реализациями репозиториев. Тесты миграций
+генерируют SQL без его выполнения. Для ручной проверки всего пути от HTTP
+до базы используйте [сценарий в Swagger](#первый-сценарий-в-swagger).
+Конкурентные списания и откат при ошибке записи истории пока требуют
+отдельных интеграционных тестов с PostgreSQL.
