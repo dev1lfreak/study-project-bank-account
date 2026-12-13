@@ -2,32 +2,22 @@ using System.ComponentModel.DataAnnotations;
 using BankAccount.Api.Dtos;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services;
+using BankAccount.Application.Services.Abstractions;
 using BankAccount.Application.Services.Application;
 
 namespace BankAccount.Api.Services;
 
-public sealed class BankApiService : IBankApiService
+public sealed class BankApiService(
+    AccountService accountService,
+    ILoginService loginService,
+    ITransactionService transactionService) : IBankApiService
 {
-    private readonly IBankAccountRepository _bankAccountRepository;
-    private readonly AccountService _accountService;
-    private readonly ILoginRepository _loginRepository;
-
-    public BankApiService(
-        IBankAccountRepository bankAccountRepository,
-        ILoginRepository loginRepository,
-        AccountService accountService)
-    {
-        _bankAccountRepository = bankAccountRepository;
-        _loginRepository = loginRepository;
-        _accountService = accountService;
-    }
-
     public Task<TransactionResult> CreateAccountAsync(
         CreateAccountRequest request,
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return _accountService.CreateAccountAsync(
+        return accountService.CreateAccountAsync(
             request.Id,
             request.Password,
             cancellationToken);
@@ -38,7 +28,6 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        var loginService = new LoginService(_loginRepository);
         return loginService.LoginAsync(
             request.Id,
             request.Password,
@@ -50,7 +39,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return new TransactionService(_bankAccountRepository).GetBalanceAsync(request.Id, cancellationToken);
+        return transactionService.GetBalanceAsync(request.Id, cancellationToken);
     }
 
     public Task<TransactionResult> WithdrawAsync(
@@ -58,7 +47,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return new TransactionService(_bankAccountRepository).WithdrawAsync(
+        return transactionService.WithdrawAsync(
             request.Id,
             request.Amount,
             cancellationToken);
@@ -69,7 +58,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return new TransactionService(_bankAccountRepository).DepositAsync(
+        return transactionService.DepositAsync(
             request.Id,
             request.Amount,
             cancellationToken);
@@ -80,7 +69,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        return new TransactionService(_bankAccountRepository).GetTransactionsAsync(request.Id, cancellationToken);
+        return transactionService.GetTransactionsAsync(request.Id, cancellationToken);
     }
 
     private static void Validate(object request)

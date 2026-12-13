@@ -23,7 +23,10 @@ public class ApiExceptionHandlerTests
     public async Task InvalidRequestReturnsAllFieldErrorsAsync(string json)
     {
         var repository = new FakeBankAccountRepository(0);
-        var service = new BankApiService(repository, new FakeLoginRepository(), new AccountService(repository, new PasswordHasher()));
+        var service = new BankApiService(
+            new AccountService(repository, new PasswordHasher()),
+            new LoginService(new FakeLoginRepository()),
+            new TransactionService(repository));
         var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
         RequestValidationException exception = await Assert.ThrowsAsync<RequestValidationException>(
             () => service.WithdrawAsync(request!, CancellationToken.None));
