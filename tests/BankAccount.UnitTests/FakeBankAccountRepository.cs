@@ -1,3 +1,4 @@
+using BankAccount.Application.Domain.ValueObjects;
 using System.Threading;
 using System.Threading.Tasks;
 using BankAccount.Application.Repositories;
@@ -31,29 +32,29 @@ public class FakeBankAccountRepository : IBankAccountRepository
         CancellationToken cancellationToken = default)
     {
         BalanceReadCount++;
-        return Task.FromResult<TransactionResult>(new TransactionResult.Balance(BalanceAmount));
+        return Task.FromResult<TransactionResult>(new TransactionResult.Balance(Money.FromBalance(BalanceAmount)));
     }
 
     public Task<TransactionResult> WithdrawAsync(
         long accountId,
-        decimal amount,
+        Money money,
         CancellationToken cancellationToken = default)
     {
-        if (BalanceAmount < amount)
+        if (BalanceAmount < money.Amount)
         {
             return Task.FromResult<TransactionResult>(new TransactionResult.InsufficientFunds());
         }
 
-        BalanceAmount -= amount;
+        BalanceAmount -= money.Amount;
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 
     public Task<TransactionResult> DepositAsync(
         long accountId,
-        decimal amount,
+        Money money,
         CancellationToken cancellationToken = default)
     {
-        BalanceAmount += amount;
+        BalanceAmount += money.Amount;
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 

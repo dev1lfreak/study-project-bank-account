@@ -1,3 +1,4 @@
+using BankAccount.Application.Domain.ValueObjects;
 using BankAccount.Application.Entities;
 
 namespace BankAccount.Application.Repositories;
@@ -14,7 +15,7 @@ public abstract record TransactionResult
 
     public sealed record InsufficientFunds : TransactionResult;
 
-    public sealed record Balance(decimal Amount) : TransactionResult;
+    public sealed record Balance(Money Value) : TransactionResult;
 
     public sealed record TransactionHistory(IList<Transaction> Transactions) : TransactionResult;
 

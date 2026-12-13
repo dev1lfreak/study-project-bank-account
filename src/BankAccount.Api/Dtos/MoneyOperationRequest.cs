@@ -1,5 +1,5 @@
+using BankAccount.Application.Domain.ValueObjects;
 using System.ComponentModel.DataAnnotations;
-using BankAccount.Application.Services;
 
 namespace BankAccount.Api.Dtos;
 
@@ -10,7 +10,7 @@ public sealed record MoneyOperationRequest
     public decimal Amount { get; init; }
 
     public static ValidationResult? ValidateAmount(decimal amount) =>
-        MoneyOperationRules.IsValidAmount(amount)
+        Money.TryCreateOperation(amount, out _)
             ? ValidationResult.Success
             : new ValidationResult(
                 "Amount must be between 0.01 and 1000000 with at most two decimal places.",

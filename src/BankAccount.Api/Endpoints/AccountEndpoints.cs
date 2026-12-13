@@ -94,7 +94,7 @@ public static class AccountEndpoints
             return result switch
             {
                 TransactionResult.Balance balance => TypedResults.Ok(
-                    new BalanceResponse(balance.Amount)),
+                    new BalanceResponse(balance.Value.Amount)),
                 TransactionResult.AccountNotFound => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),

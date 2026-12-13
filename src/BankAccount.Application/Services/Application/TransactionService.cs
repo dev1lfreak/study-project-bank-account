@@ -1,3 +1,4 @@
+using BankAccount.Application.Domain.ValueObjects;
 using BankAccount.Application.Repositories;
 using BankAccount.Application.Services.Abstractions;
 
@@ -13,12 +14,12 @@ public sealed class TransactionService(IBankAccountRepository repository) : ITra
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        if (!MoneyOperationRules.IsValidAmount(amount))
+        if (!Money.TryCreateOperation(amount, out Money? money))
         {
             return new TransactionResult.InvalidInput();
         }
 
-        return await repository.WithdrawAsync(accountId, amount, cancellationToken);
+        return await repository.WithdrawAsync(accountId, money, cancellationToken);
     }
 
     public async Task<TransactionResult> DepositAsync(
@@ -26,12 +27,12 @@ public sealed class TransactionService(IBankAccountRepository repository) : ITra
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        if (!MoneyOperationRules.IsValidAmount(amount))
+        if (!Money.TryCreateOperation(amount, out Money? money))
         {
             return new TransactionResult.InvalidInput();
         }
 
-        return await repository.DepositAsync(accountId, amount, cancellationToken);
+        return await repository.DepositAsync(accountId, money, cancellationToken);
     }
 
     public Task<TransactionResult> GetTransactionsAsync(long accountId, CancellationToken cancellationToken = default) =>

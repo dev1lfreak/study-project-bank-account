@@ -1,3 +1,5 @@
+using BankAccount.Application.Domain.ValueObjects;
+
 namespace BankAccount.Application.Repositories;
 
 public interface IBankAccountRepository
@@ -13,12 +15,12 @@ public interface IBankAccountRepository
 
     Task<TransactionResult> WithdrawAsync(
         long accountId,
-        decimal amount,
+        Money money,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> DepositAsync(
         long accountId,
-        decimal amount,
+        Money money,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> GetTransactionsAsync(

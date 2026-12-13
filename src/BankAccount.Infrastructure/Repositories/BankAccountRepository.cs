@@ -1,6 +1,6 @@
+using BankAccount.Application.Domain.ValueObjects;
 using BankAccount.Application.Entities;
 using BankAccount.Application.Repositories;
-using BankAccount.Application.Services;
 using BankAccount.Infrastructure.Persistence;
 using BankAccount.Infrastructure.Persistence.Entities;
 using Microsoft.EntityFrameworkCore;
@@ -51,18 +51,15 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
 
         return balance is null
             ? new TransactionResult.AccountNotFound()
-            : new TransactionResult.Balance(balance.Value);
+            : new TransactionResult.Balance(Money.FromBalance(balance.Value));
     }
 
     public async Task<TransactionResult> WithdrawAsync(
         long accountId,
-        decimal amount,
+        Money money,
         CancellationToken cancellationToken = default)
     {
-        if (!MoneyOperationRules.IsValidAmount(amount))
-        {
-            return new TransactionResult.InvalidInput();
-        }
+        decimal amount = money.Amount;
 
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
@@ -97,13 +94,10 @@ public sealed class BankAccountRepository(BankDbContext context) : IBankAccountR
 
     public async Task<TransactionResult> DepositAsync(
         long accountId,
-        decimal amount,
+        Money money,
         CancellationToken cancellationToken = default)
     {
-        if (!MoneyOperationRules.IsValidAmount(amount))
-        {
-            return new TransactionResult.InvalidInput();
-        }
+        decimal amount = money.Amount;
 
         await using IDbContextTransaction transaction =
             await context.Database.BeginTransactionAsync(cancellationToken);
