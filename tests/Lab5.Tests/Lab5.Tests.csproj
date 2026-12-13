@@ -13,6 +13,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\src\Lab5\Api\Api.csproj" />
       <ProjectReference Include="..\..\src\Lab5\Application\Application.csproj" />
       <ProjectReference Include="..\..\src\Lab5\DataBase\DataBase.csproj" />
     </ItemGroup>

@@ -18,18 +18,13 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
         Exception exception,
         CancellationToken cancellationToken)
     {
-        var (statusCode, title) = exception switch
-        {
-            ValidationException => (StatusCodes.Status400BadRequest, "Invalid request"),
-            InvalidOperationException => (StatusCodes.Status409Conflict, "Conflict"),
-            _ => (0, string.Empty),
-        };
-
-        if (statusCode == 0)
+        if (exception is not ValidationException)
         {
             return false;
         }
 
+        const int statusCode = StatusCodes.Status400BadRequest;
+        const string title = "Invalid request";
         LogHandledException(logger, title, exception);
         httpContext.Response.StatusCode = statusCode;
         await httpContext.Response.WriteAsJsonAsync(
