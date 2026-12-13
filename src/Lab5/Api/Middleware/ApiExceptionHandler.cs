@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using Api.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,7 +18,7 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
         Exception exception,
         CancellationToken cancellationToken)
     {
-        if (exception is not ValidationException)
+        if (exception is not RequestValidationException validation)
         {
             return false;
         }
@@ -28,14 +28,15 @@ public sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
         LogHandledException(logger, title, exception);
         httpContext.Response.StatusCode = statusCode;
         await httpContext.Response.WriteAsJsonAsync(
-            new ProblemDetails
+            new ValidationProblemDetails(validation.Errors)
             {
                 Status = statusCode,
                 Title = title,
-                Detail = title,
                 Instance = httpContext.Request.Path,
             },
-            cancellationToken);
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken: cancellationToken);
 
         return true;
     }

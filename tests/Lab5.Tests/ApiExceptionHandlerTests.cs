@@ -1,7 +1,11 @@
 using System;
+using System.IO;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Api.Dtos;
 using Api.Middleware;
+using Api.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -10,6 +14,33 @@ namespace Lab5.Tests;
 
 public class ApiExceptionHandlerTests
 {
+    private static readonly JsonSerializerOptions WebOptions = new(JsonSerializerDefaults.Web);
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"id":-1,"password":"short","amount":10.005}""")]
+    public async Task InvalidRequestReturnsAllFieldErrors(string json)
+    {
+        var service = new BankApiService(new MockAdapter(0), new MockLoginAdapter());
+        var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
+        RequestValidationException exception = await Assert.ThrowsAsync<RequestValidationException>(
+            () => service.TakeMoneyAsync(request!, CancellationToken.None));
+
+        var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance);
+        var context = new DefaultHttpContext();
+        using var body = new MemoryStream();
+        context.Response.Body = body;
+
+        Assert.True(await handler.TryHandleAsync(context, exception, CancellationToken.None));
+        Assert.Equal(StatusCodes.Status400BadRequest, context.Response.StatusCode);
+        Assert.Equal("application/problem+json", context.Response.ContentType);
+        using JsonDocument document = JsonDocument.Parse(body.ToArray());
+        JsonElement errors = document.RootElement.GetProperty("errors");
+        Assert.NotEmpty(errors.GetProperty("amount").EnumerateArray());
+        Assert.NotEmpty(errors.GetProperty("id").EnumerateArray());
+        Assert.NotEmpty(errors.GetProperty("password").EnumerateArray());
+    }
+
     [Fact]
     public async Task UnexpectedInvalidOperationIsLeftToDefaultExceptionHandler()
     {

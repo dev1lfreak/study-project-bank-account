@@ -6,8 +6,8 @@ namespace Api.Dtos;
 public sealed record LoginRequest
 {
     [Range(1, long.MaxValue)]
-    public required long Id { get; init; }
+    public long Id { get; init; }
 
     [Required, MinLength(6), MaxLength(128)]
-    public required string Password { get; init; }
+    public string Password { get; init; } = string.Empty;
 }

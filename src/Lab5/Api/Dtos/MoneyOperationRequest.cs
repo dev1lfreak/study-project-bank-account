@@ -7,13 +7,13 @@ namespace Api.Dtos;
 public sealed record MoneyOperationRequest
 {
     [Range(1, long.MaxValue)]
-    public required long Id { get; init; }
+    public long Id { get; init; }
 
     [Required, MinLength(6), MaxLength(128)]
-    public required string Password { get; init; }
+    public string Password { get; init; } = string.Empty;
 
     [CustomValidation(typeof(MoneyOperationRequest), nameof(ValidateAmount))]
-    public required decimal Amount { get; init; }
+    public decimal Amount { get; init; }
 
     public static ValidationResult? ValidateAmount(decimal amount) =>
         MoneyOperationRules.IsValidAmount(amount)

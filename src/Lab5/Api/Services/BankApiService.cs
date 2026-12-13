@@ -103,7 +103,7 @@ public sealed class BankApiService : IBankApiService
 
         if (valid is false)
         {
-            throw new ValidationException("Invalid request.");
+            throw new RequestValidationException(validationResults);
         }
     }
 }
