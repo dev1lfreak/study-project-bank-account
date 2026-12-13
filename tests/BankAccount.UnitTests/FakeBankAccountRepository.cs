@@ -5,11 +5,11 @@ using BankAccount.Application.Services.Abstractions;
 
 namespace BankAccount.UnitTests;
 
-public class MockAdapter : IBankAccountRepository
+public class FakeBankAccountRepository : IBankAccountRepository
 {
     public decimal BalanceAmount { get; private set; }
 
-    public MockAdapter(decimal balance)
+    public FakeBankAccountRepository(decimal balance)
     {
         BalanceAmount = balance;
     }

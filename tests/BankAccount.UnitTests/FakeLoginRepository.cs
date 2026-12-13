@@ -5,7 +5,7 @@ using BankAccount.Application.Services;
 
 namespace BankAccount.UnitTests;
 
-public sealed class MockLoginAdapter : ILoginRepository
+public sealed class FakeLoginRepository : ILoginRepository
 {
     public Task<LoginResult> LoginAsync(
         long id,

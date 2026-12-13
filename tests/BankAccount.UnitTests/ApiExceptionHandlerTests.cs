@@ -21,7 +21,7 @@ public class ApiExceptionHandlerTests
     [InlineData("""{"id":-1,"password":"short","amount":10.005}""")]
     public async Task InvalidRequestReturnsAllFieldErrorsAsync(string json)
     {
-        var service = new BankApiService(new MockAdapter(0), new MockLoginAdapter());
+        var service = new BankApiService(new FakeBankAccountRepository(0), new FakeLoginRepository());
         var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
         RequestValidationException exception = await Assert.ThrowsAsync<RequestValidationException>(
             () => service.WithdrawAsync(request!, CancellationToken.None));
