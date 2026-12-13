@@ -52,7 +52,7 @@ public class TransactionService : ITransactionService
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        if (amount <= 0)
+        if (!MoneyOperationRules.IsValidAmount(amount))
         {
             return new TransactionResult.InvalidInput();
         }
@@ -80,7 +80,7 @@ public class TransactionService : ITransactionService
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        if (amount <= 0)
+        if (!MoneyOperationRules.IsValidAmount(amount))
         {
             return new TransactionResult.InvalidInput();
         }

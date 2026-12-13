@@ -8,6 +8,35 @@ namespace Lab5.Tests;
 
 public class ModuleTests
 {
+    public static TheoryData<decimal> InvalidAmounts => new() { -0.01m, 0m, 0.001m, 10.005m, 1_000_000.01m };
+
+    public static TheoryData<decimal> ValidAmounts => new() { 0.01m, 1.230m, 1_000_000m };
+
+    [Theory]
+    [MemberData(nameof(InvalidAmounts))]
+    public async Task InvalidAmountsLeaveBalanceUnchanged(decimal amount)
+    {
+        var repository = new MockAdapter(100m);
+        var service = new TransactionService(repository, new CurrentUser(new Account.User(1, "password")));
+
+        Assert.IsType<Application.Repositories.TransactionResult.InvalidInput>(await service.TakeMoney(amount));
+        Assert.IsType<Application.Repositories.TransactionResult.InvalidInput>(await service.ReplenishMoney(amount));
+        Assert.Equal(100m, repository.BalanceAmount);
+    }
+
+    [Theory]
+    [MemberData(nameof(ValidAmounts))]
+    public async Task ValidAmountsCanBeDepositedAndWithdrawn(decimal amount)
+    {
+        var repository = new MockAdapter(0m);
+        var service = new TransactionService(repository, new CurrentUser(new Account.User(1, "password")));
+
+        Assert.IsType<Application.Repositories.TransactionResult.Success>(await service.ReplenishMoney(amount));
+        Assert.Equal(amount, repository.BalanceAmount);
+        Assert.IsType<Application.Repositories.TransactionResult.Success>(await service.TakeMoney(amount));
+        Assert.Equal(0m, repository.BalanceAmount);
+    }
+
     [Fact]
     public async Task MoneyOperationsPreserveFractionalBalances()
     {

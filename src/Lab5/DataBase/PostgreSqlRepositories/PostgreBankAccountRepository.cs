@@ -1,5 +1,6 @@
 using Application.Entities;
 using Application.Repositories;
+using Application.Services;
 using Application.Services.Abstractions;
 using DataBase.ConnectDataBase;
 using DataBase.ConnectDataBase.Entities;
@@ -82,7 +83,7 @@ public class PostgreBankAccountRepository : IBankAccountRepository
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        if (amount <= 0)
+        if (!MoneyOperationRules.IsValidAmount(amount))
         {
             return new TransactionResult.InvalidInput();
         }
@@ -129,7 +130,7 @@ public class PostgreBankAccountRepository : IBankAccountRepository
         decimal amount,
         CancellationToken cancellationToken = default)
     {
-        if (amount <= 0)
+        if (!MoneyOperationRules.IsValidAmount(amount))
         {
             return new TransactionResult.InvalidInput();
         }

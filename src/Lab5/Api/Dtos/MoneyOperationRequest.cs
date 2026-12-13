@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Application.Services;
 
 namespace Api.Dtos;
 
@@ -11,6 +12,13 @@ public sealed record MoneyOperationRequest
     [Required, MinLength(6), MaxLength(128)]
     public required string Password { get; init; }
 
-    [Range(0.01, 1000000)]
+    [CustomValidation(typeof(MoneyOperationRequest), nameof(ValidateAmount))]
     public required decimal Amount { get; init; }
+
+    public static ValidationResult? ValidateAmount(decimal amount) =>
+        MoneyOperationRules.IsValidAmount(amount)
+            ? ValidationResult.Success
+            : new ValidationResult(
+                "Amount must be between 0.01 and 1000000 with at most two decimal places.",
+                [nameof(Amount)]);
 }
