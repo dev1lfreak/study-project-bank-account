@@ -1,0 +1,204 @@
+using Api.Dtos;
+using Api.Services;
+using Application.Repositories;
+using Application.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Api.Endpoints;
+
+public static class AccountEndpoints
+{
+    public static void MapAccountEndpoints(this IEndpointRouteBuilder app)
+    {
+        RouteGroupBuilder accounts = app.MapGroup("/api/accounts");
+
+        accounts.MapPost("", async Task<Results<Created<AccountResponse>, ProblemHttpResult>> (
+            CreateAccountRequest request,
+            IBankApiService service,
+            CancellationToken cancellationToken) =>
+        {
+            TransactionResult result = await service.CreateAccountAsync(
+                request,
+                cancellationToken);
+
+            return result switch
+            {
+                TransactionResult.Success => TypedResults.Created(
+                    $"/api/accounts/{request.Id}/balance",
+                    new AccountResponse(request.Id)),
+                TransactionResult.AlreadyExists => TypedResults.Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Account already exists"),
+                TransactionResult.InvalidInput => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid request"),
+                _ => TypedResults.Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected result"),
+            };
+        })
+            .WithName("CreateAccount")
+            .WithSummary("Create a bank account")
+            .WithDescription("Creates a new bank account with a positive identifier and password.")
+            .Produces<AccountResponse>(StatusCodes.Status201Created)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status409Conflict);
+
+        accounts.MapPost("/login", async Task<Results<Ok<AccountResponse>, ProblemHttpResult>> (
+            LoginRequest request,
+            IBankApiService service,
+            CancellationToken cancellationToken) =>
+        {
+            LoginResult result = await service.LoginAsync(request, cancellationToken);
+
+            return result switch
+            {
+                LoginResult.Success => TypedResults.Ok(new AccountResponse(request.Id)),
+                LoginResult.LoginError => TypedResults.Problem(
+                    statusCode: StatusCodes.Status401Unauthorized,
+                    title: "Invalid credentials"),
+                LoginResult.InvalidInput => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid request"),
+                _ => TypedResults.Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected result"),
+            };
+        })
+            .WithName("Login")
+            .WithSummary("Login to a bank account")
+            .WithDescription("Checks account identifier and password.")
+            .Produces<AccountResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized);
+
+        accounts.MapPost("/balance", async Task<Results<Ok<BalanceResponse>, ProblemHttpResult>> (
+            LoginRequest request,
+            IBankApiService service,
+            CancellationToken cancellationToken) =>
+        {
+            TransactionResult result = await service.GetBalanceAsync(
+                request,
+                cancellationToken);
+
+            return result switch
+            {
+                TransactionResult.Balance balance => TypedResults.Ok(
+                    new BalanceResponse(balance.Amount)),
+                TransactionResult.NotEntered => TypedResults.Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Account not found"),
+                TransactionResult.InvalidInput => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid request"),
+                _ => TypedResults.Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected result"),
+            };
+        })
+            .WithName("GetBalance")
+            .WithSummary("Get account balance")
+            .Produces<BalanceResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound);
+
+        accounts.MapPost("/take", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
+            MoneyOperationRequest request,
+            IBankApiService service,
+            CancellationToken cancellationToken) =>
+        {
+            TransactionResult result = await service.TakeMoneyAsync(
+                request,
+                cancellationToken);
+
+            return result switch
+            {
+                TransactionResult.Success => TypedResults.Ok(
+                    new OperationResponse("Money taken")),
+                TransactionResult.NegativeBalance => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Insufficient funds"),
+                TransactionResult.NotEntered => TypedResults.Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Account not found"),
+                TransactionResult.InvalidInput => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid request"),
+                _ => TypedResults.Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected result"),
+            };
+        })
+            .WithName("TakeMoney")
+            .WithSummary("Take money from an account")
+            .Produces<OperationResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound);
+
+        accounts.MapPost("/replenish", async Task<Results<Ok<OperationResponse>, ProblemHttpResult>> (
+            MoneyOperationRequest request,
+            IBankApiService service,
+            CancellationToken cancellationToken) =>
+        {
+            TransactionResult result = await service.ReplenishMoneyAsync(
+                request,
+                cancellationToken);
+
+            return result switch
+            {
+                TransactionResult.Success => TypedResults.Ok(
+                    new OperationResponse("Money replenished")),
+                TransactionResult.NotEntered => TypedResults.Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Account not found"),
+                TransactionResult.InvalidInput => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid request"),
+                _ => TypedResults.Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected result"),
+            };
+        })
+            .WithName("ReplenishMoney")
+            .WithSummary("Replenish an account")
+            .Produces<OperationResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound);
+
+        accounts.MapPost("/history", async Task<Results<Ok<TransactionHistoryResponse>, ProblemHttpResult>> (
+            LoginRequest request,
+            IBankApiService service,
+            CancellationToken cancellationToken) =>
+        {
+            TransactionResult result = await service.GetHistoryAsync(
+                request,
+                cancellationToken);
+
+            return result switch
+            {
+                TransactionResult.TransactionHistory history => TypedResults.Ok(
+                    new TransactionHistoryResponse(history.Transactions
+                        .Select(transaction => new TransactionResponse(
+                            transaction.Id,
+                            transaction.Operation,
+                            transaction.Balance,
+                            new DateTimeOffset(transaction.Date)))
+                        .ToList())),
+                TransactionResult.NotEntered => TypedResults.Problem(
+                    statusCode: StatusCodes.Status404NotFound,
+                    title: "Account not found"),
+                TransactionResult.InvalidInput => TypedResults.Problem(
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid request"),
+                _ => TypedResults.Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    title: "Unexpected result"),
+            };
+        })
+            .WithName("GetHistory")
+            .WithSummary("Get account transaction history")
+            .Produces<TransactionHistoryResponse>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status404NotFound);
+    }
+}
