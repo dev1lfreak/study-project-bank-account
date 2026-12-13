@@ -12,11 +12,13 @@ public abstract record TransactionResult
 
     public sealed record InvalidInput : TransactionResult;
 
-    public sealed record NegativeBalance : TransactionResult;
+    public sealed record InsufficientFunds : TransactionResult;
 
     public sealed record Balance(decimal Amount) : TransactionResult;
 
     public sealed record TransactionHistory(IList<Transaction> Transactions) : TransactionResult;
 
-    public sealed record NotEntered : TransactionResult;
+    public sealed record MissingCurrentUser : TransactionResult;
+
+    public sealed record AccountNotFound : TransactionResult;
 }

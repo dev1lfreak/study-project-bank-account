@@ -24,7 +24,7 @@ public class ApiExceptionHandlerTests
         var service = new BankApiService(new MockAdapter(0), new MockLoginAdapter());
         var request = JsonSerializer.Deserialize<MoneyOperationRequest>(json, WebOptions);
         RequestValidationException exception = await Assert.ThrowsAsync<RequestValidationException>(
-            () => service.TakeMoneyAsync(request!, CancellationToken.None));
+            () => service.WithdrawAsync(request!, CancellationToken.None));
 
         var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance);
         var context = new DefaultHttpContext();

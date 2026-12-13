@@ -4,21 +4,21 @@ namespace BankAccount.Application.Services.Abstractions;
 
 public interface ITransactionService
 {
-    Task<TransactionResult> CreateBankAccount(
+    Task<TransactionResult> CreateAccount(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> GetBalance(CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> TakeMoney(
+    Task<TransactionResult> Withdraw(
         decimal amount,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> ReplenishMoney(
+    Task<TransactionResult> Deposit(
         decimal amount,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> GetOperationHistory(
+    Task<TransactionResult> GetTransactions(
         CancellationToken cancellationToken = default);
 }

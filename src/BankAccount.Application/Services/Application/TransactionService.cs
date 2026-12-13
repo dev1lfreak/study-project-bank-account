@@ -20,7 +20,7 @@ public class TransactionService : ITransactionService
         _user = null;
     }
 
-    public Task<TransactionResult> CreateBankAccount(
+    public Task<TransactionResult> CreateAccount(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default)
@@ -30,7 +30,7 @@ public class TransactionService : ITransactionService
             return Task.FromResult<TransactionResult>(new TransactionResult.InvalidInput());
         }
 
-        Task<TransactionResult> result = _repository.CreateBankAccount(
+        Task<TransactionResult> result = _repository.CreateAccount(
             bankAccountId,
             password,
             cancellationToken);
@@ -45,10 +45,10 @@ public class TransactionService : ITransactionService
             return await _repository.GetBalance(_user, cancellationToken);
         }
 
-        return new TransactionResult.NotEntered();
+        return new TransactionResult.MissingCurrentUser();
     }
 
-    public async Task<TransactionResult> TakeMoney(
+    public async Task<TransactionResult> Withdraw(
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -59,7 +59,7 @@ public class TransactionService : ITransactionService
 
         if (_user == null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
         TransactionResult balanceResult = await _repository.GetBalance(_user, cancellationToken);
@@ -70,13 +70,13 @@ public class TransactionService : ITransactionService
 
         if (balance.Amount < amount)
         {
-            return new TransactionResult.NegativeBalance();
+            return new TransactionResult.InsufficientFunds();
         }
 
-        return await _repository.TakeMoney(_user, amount, cancellationToken);
+        return await _repository.Withdraw(_user, amount, cancellationToken);
     }
 
-    public async Task<TransactionResult> ReplenishMoney(
+    public async Task<TransactionResult> Deposit(
         decimal amount,
         CancellationToken cancellationToken = default)
     {
@@ -87,20 +87,20 @@ public class TransactionService : ITransactionService
 
         if (_user == null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
-        return await _repository.ReplenishMoney(_user, amount, cancellationToken);
+        return await _repository.Deposit(_user, amount, cancellationToken);
     }
 
-    public async Task<TransactionResult> GetOperationHistory(
+    public async Task<TransactionResult> GetTransactions(
         CancellationToken cancellationToken = default)
     {
         if (_user == null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
-        return await _repository.GetOperationHistory(_user, cancellationToken);
+        return await _repository.GetTransactions(_user, cancellationToken);
     }
 }

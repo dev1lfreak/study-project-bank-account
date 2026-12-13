@@ -7,7 +7,7 @@ namespace BankAccount.UnitTests;
 
 public sealed class MockLoginAdapter : ILoginRepository
 {
-    public Task<LoginResult> TryLogin(
+    public Task<LoginResult> Login(
         long id,
         string password,
         CancellationToken cancellationToken = default)

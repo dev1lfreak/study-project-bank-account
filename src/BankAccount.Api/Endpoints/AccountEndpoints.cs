@@ -93,7 +93,7 @@ public static class AccountEndpoints
             {
                 TransactionResult.Balance balance => TypedResults.Ok(
                     new BalanceResponse(balance.Amount)),
-                TransactionResult.NotEntered => TypedResults.Problem(
+                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -115,7 +115,7 @@ public static class AccountEndpoints
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
-            TransactionResult result = await service.TakeMoneyAsync(
+            TransactionResult result = await service.WithdrawAsync(
                 request,
                 cancellationToken);
 
@@ -123,10 +123,10 @@ public static class AccountEndpoints
             {
                 TransactionResult.Success => TypedResults.Ok(
                     new OperationResponse("Money taken")),
-                TransactionResult.NegativeBalance => TypedResults.Problem(
+                TransactionResult.InsufficientFunds => TypedResults.Problem(
                     statusCode: StatusCodes.Status400BadRequest,
                     title: "Insufficient funds"),
-                TransactionResult.NotEntered => TypedResults.Problem(
+                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -137,8 +137,8 @@ public static class AccountEndpoints
                     title: "Unexpected result"),
             };
         })
-            .WithName("TakeMoney")
-            .WithSummary("Take money from an account")
+            .WithName("Withdraw")
+            .WithSummary("Withdraw money from an account")
             .Produces<OperationResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status404NotFound);
@@ -148,7 +148,7 @@ public static class AccountEndpoints
             IBankApiService service,
             CancellationToken cancellationToken) =>
         {
-            TransactionResult result = await service.ReplenishMoneyAsync(
+            TransactionResult result = await service.DepositAsync(
                 request,
                 cancellationToken);
 
@@ -156,7 +156,7 @@ public static class AccountEndpoints
             {
                 TransactionResult.Success => TypedResults.Ok(
                     new OperationResponse("Money replenished")),
-                TransactionResult.NotEntered => TypedResults.Problem(
+                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -167,8 +167,8 @@ public static class AccountEndpoints
                     title: "Unexpected result"),
             };
         })
-            .WithName("ReplenishMoney")
-            .WithSummary("Replenish an account")
+            .WithName("Deposit")
+            .WithSummary("Deposit money into an account")
             .Produces<OperationResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status404NotFound);
@@ -185,7 +185,7 @@ public static class AccountEndpoints
                 Password = password ?? string.Empty,
             };
 
-            TransactionResult result = await service.GetHistoryAsync(
+            TransactionResult result = await service.GetTransactionsAsync(
                 request,
                 cancellationToken);
 
@@ -194,12 +194,12 @@ public static class AccountEndpoints
                 TransactionResult.TransactionHistory history => TypedResults.Ok(
                     new TransactionHistoryResponse(history.Transactions
                         .Select(transaction => new TransactionResponse(
-                            transaction.Id,
+                            transaction.AccountId,
                             transaction.Operation,
-                            transaction.Balance,
-                            new DateTimeOffset(transaction.Date)))
+                            transaction.Amount,
+                            new DateTimeOffset(transaction.CreatedAt)))
                         .ToList())),
-                TransactionResult.NotEntered => TypedResults.Problem(
+                TransactionResult.AccountNotFound or TransactionResult.MissingCurrentUser => TypedResults.Problem(
                     statusCode: StatusCodes.Status404NotFound,
                     title: "Account not found"),
                 TransactionResult.InvalidInput => TypedResults.Problem(
@@ -210,7 +210,7 @@ public static class AccountEndpoints
                     title: "Unexpected result"),
             };
         })
-            .WithName("GetHistory")
+            .WithName("GetTransactions")
             .WithSummary("Get account transaction history")
             .Produces<TransactionHistoryResponse>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)

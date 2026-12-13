@@ -4,7 +4,7 @@ namespace BankAccount.Application.Repositories;
 
 public interface IBankAccountRepository
 {
-    Task<TransactionResult> CreateBankAccount(
+    Task<TransactionResult> CreateAccount(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default);
@@ -13,17 +13,17 @@ public interface IBankAccountRepository
         ICurrentUser user,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> TakeMoney(
+    Task<TransactionResult> Withdraw(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> ReplenishMoney(
+    Task<TransactionResult> Deposit(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default);
 
-    Task<TransactionResult> GetOperationHistory(
+    Task<TransactionResult> GetTransactions(
         ICurrentUser user,
         CancellationToken cancellationToken = default);
 }

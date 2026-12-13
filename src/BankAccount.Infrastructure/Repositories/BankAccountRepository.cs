@@ -23,7 +23,7 @@ public class BankAccountRepository : IBankAccountRepository
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<TransactionResult> CreateBankAccount(
+    public async Task<TransactionResult> CreateAccount(
         long bankAccountId,
         string password,
         CancellationToken cancellationToken = default)
@@ -63,7 +63,7 @@ public class BankAccountRepository : IBankAccountRepository
     {
         if (user.User is null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
         await using BankDbContext context = CreateContext();
@@ -74,11 +74,11 @@ public class BankAccountRepository : IBankAccountRepository
             .SingleOrDefaultAsync(cancellationToken);
 
         return balance is null
-            ? new TransactionResult.NotEntered()
+            ? new TransactionResult.AccountNotFound()
             : new TransactionResult.Balance(balance.Value);
     }
 
-    public async Task<TransactionResult> TakeMoney(
+    public async Task<TransactionResult> Withdraw(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default)
@@ -90,7 +90,7 @@ public class BankAccountRepository : IBankAccountRepository
 
         if (user.User is null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
         await using BankDbContext context = CreateContext();
@@ -114,18 +114,18 @@ public class BankAccountRepository : IBankAccountRepository
                 .AnyAsync(account => account.Id == user.User.Id, cancellationToken);
 
             return accountExists
-                ? new TransactionResult.NegativeBalance()
-                : new TransactionResult.NotEntered();
+                ? new TransactionResult.InsufficientFunds()
+                : new TransactionResult.AccountNotFound();
         }
 
-        context.Transactions.Add(CreateTransaction(user.User.Id, nameof(OperationType.TakeMoney), amount));
+        context.Transactions.Add(CreateTransaction(user.User.Id, OperationType.Withdrawal, amount));
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return new TransactionResult.Success();
     }
 
-    public async Task<TransactionResult> ReplenishMoney(
+    public async Task<TransactionResult> Deposit(
         ICurrentUser user,
         decimal amount,
         CancellationToken cancellationToken = default)
@@ -137,7 +137,7 @@ public class BankAccountRepository : IBankAccountRepository
 
         if (user.User is null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
         await using BankDbContext context = CreateContext();
@@ -154,23 +154,23 @@ public class BankAccountRepository : IBankAccountRepository
 
         if (updated == 0)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.AccountNotFound();
         }
 
-        context.Transactions.Add(CreateTransaction(user.User.Id, nameof(OperationType.ReplenishMoney), amount));
+        context.Transactions.Add(CreateTransaction(user.User.Id, OperationType.Deposit, amount));
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         return new TransactionResult.Success();
     }
 
-    public async Task<TransactionResult> GetOperationHistory(
+    public async Task<TransactionResult> GetTransactions(
         ICurrentUser user,
         CancellationToken cancellationToken = default)
     {
         if (user.User is null)
         {
-            return new TransactionResult.NotEntered();
+            return new TransactionResult.MissingCurrentUser();
         }
 
         await using BankDbContext context = CreateContext();
