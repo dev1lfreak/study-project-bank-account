@@ -81,7 +81,38 @@ dotnet run --project src/BankAccount.Api
 
 ## Архитектура
 
-- **BankAccount.Api** — ASP.NET Core Minimal API, Swagger и аутентификация.
-- **BankAccount.Application** — бизнес-правила и интерфейсы репозиториев.
-- **BankAccount.Infrastructure** — EF Core, Npgsql и PostgreSQL.
-- **BankAccount.UnitTests** — тесты xUnit.
+Стрелки показывают ссылки между проектами приложения. Пунктиром отмечено
+подключение к внешней базе данных во время работы.
+
+```mermaid
+flowchart LR
+    API["BankAccount.Api"] --> APP["BankAccount.Application"]
+    API --> INF["BankAccount.Infrastructure"]
+    INF --> APP
+    INF -.-> DB[("PostgreSQL 16")]
+```
+
+| Проект | Ответственность |
+| --- | --- |
+| [Api](src/BankAccount.Api) | Маршруты Minimal API, проверка DTO, аутентификация, HTTP-ответы и Swagger |
+| [Application](src/BankAccount.Application) | Создание счёта, вход, денежные операции, тип `Money` и интерфейсы репозиториев |
+| [Infrastructure](src/BankAccount.Infrastructure) | Реализации репозиториев, контекст EF Core, миграции и подключение к PostgreSQL через Npgsql |
+
+[Program.cs](src/BankAccount.Api/Program.cs) связывает проекты при запуске.
+[AddInfrastructure](src/BankAccount.Infrastructure/DependencyInjection.cs) регистрирует
+контекст и репозитории на время запроса. Для применения миграций при старте
+приложение создаёт отдельную область видимости.
+
+### Как проходит запрос на снятие
+
+1. [HTTP-обработчик](src/BankAccount.Api/Endpoints/AccountEndpoints.cs) получает
+   идентификатор счёта из аутентифицированного пользователя и проверяет тело запроса.
+2. [TransactionService](src/BankAccount.Application/Services/Application/TransactionService.cs)
+   создаёт значение `Money` и вызывает [IBankAccountRepository](src/BankAccount.Application/Repositories/IBankAccountRepository.cs).
+3. Контейнер зависимостей подставляет [BankAccountRepository](src/BankAccount.Infrastructure/Repositories/BankAccountRepository.cs).
+   Репозиторий выполняет операцию в PostgreSQL и возвращает `TransactionResult`.
+4. Обработчик преобразует результат в HTTP-ответ. Например, при недостатке
+   средств клиент получает `400 Bad Request` с описанием причины.
+
+Интерфейс репозитория объявлен в Application. Благодаря этому тот же сервис
+можно проверять с тестовой реализацией без подключения к PostgreSQL.
