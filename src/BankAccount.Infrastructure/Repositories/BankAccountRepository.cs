@@ -10,22 +10,17 @@ using Npgsql;
 
 namespace BankAccount.Infrastructure.Repositories;
 
-public sealed class BankAccountRepository(BankDbContext context, IPasswordHasher passwordHasher) : IBankAccountRepository
+public sealed class BankAccountRepository(BankDbContext context) : IBankAccountRepository
 {
     public async Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
-        string password,
+        string passwordHash,
         CancellationToken cancellationToken = default)
     {
-        if (bankAccountId <= 0 || string.IsNullOrWhiteSpace(password))
-        {
-            return new TransactionResult.InvalidInput();
-        }
-
         context.BankAccounts.Add(new BankAccountEntity
         {
             Id = bankAccountId,
-            PasswordHash = passwordHasher.HashPassword(password),
+            PasswordHash = passwordHash,
             Balance = 0,
         });
 

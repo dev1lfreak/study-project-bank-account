@@ -1,3 +1,4 @@
+using BankAccount.Application.Services.Application;
 using System.ComponentModel.DataAnnotations;
 
 namespace BankAccount.Api.Dtos;
@@ -8,6 +9,6 @@ public sealed record CreateAccountRequest
     [Range(1, long.MaxValue)]
     public long Id { get; init; }
 
-    [Required, MinLength(6), MaxLength(128)]
+    [Required, MinLength(AccountService.MinimumPasswordLength), MaxLength(AccountService.MaximumPasswordLength)]
     public string Password { get; init; } = string.Empty;
 }

@@ -14,29 +14,6 @@ public class TransactionService : ITransactionService
         _user = user;
     }
 
-    public TransactionService(IBankAccountRepository repository)
-    {
-        _repository = repository;
-        _user = null;
-    }
-
-    public Task<TransactionResult> CreateAccountAsync(
-        long bankAccountId,
-        string password,
-        CancellationToken cancellationToken = default)
-    {
-        if (bankAccountId <= 0 || string.IsNullOrWhiteSpace(password))
-        {
-            return Task.FromResult<TransactionResult>(new TransactionResult.InvalidInput());
-        }
-
-        Task<TransactionResult> result = _repository.CreateAccountAsync(
-            bankAccountId,
-            password,
-            cancellationToken);
-        return result;
-    }
-
     public async Task<TransactionResult> GetBalanceAsync(
         CancellationToken cancellationToken = default)
     {

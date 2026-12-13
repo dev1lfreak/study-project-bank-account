@@ -6,7 +6,7 @@ public interface IBankAccountRepository
 {
     Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
-        string password,
+        string passwordHash,
         CancellationToken cancellationToken = default);
 
     Task<TransactionResult> GetBalanceAsync(

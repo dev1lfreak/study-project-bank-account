@@ -7,6 +7,8 @@ namespace BankAccount.UnitTests;
 
 public class FakeBankAccountRepository : IBankAccountRepository
 {
+    public string? CreatedPasswordHash { get; private set; }
+
     public decimal BalanceAmount { get; private set; }
 
     public FakeBankAccountRepository(decimal balance)
@@ -16,9 +18,10 @@ public class FakeBankAccountRepository : IBankAccountRepository
 
     public Task<TransactionResult> CreateAccountAsync(
         long bankAccountId,
-        string password,
+        string passwordHash,
         CancellationToken cancellationToken = default)
     {
+        CreatedPasswordHash = passwordHash;
         return Task.FromResult<TransactionResult>(new TransactionResult.Success());
     }
 

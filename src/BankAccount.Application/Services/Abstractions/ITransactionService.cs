@@ -4,11 +4,6 @@ namespace BankAccount.Application.Services.Abstractions;
 
 public interface ITransactionService
 {
-    Task<TransactionResult> CreateAccountAsync(
-        long bankAccountId,
-        string password,
-        CancellationToken cancellationToken = default);
-
     Task<TransactionResult> GetBalanceAsync(CancellationToken cancellationToken = default);
 
     Task<TransactionResult> WithdrawAsync(

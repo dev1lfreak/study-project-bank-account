@@ -10,14 +10,17 @@ namespace BankAccount.Api.Services;
 public sealed class BankApiService : IBankApiService
 {
     private readonly IBankAccountRepository _bankAccountRepository;
+    private readonly AccountService _accountService;
     private readonly ILoginRepository _loginRepository;
 
     public BankApiService(
         IBankAccountRepository bankAccountRepository,
-        ILoginRepository loginRepository)
+        ILoginRepository loginRepository,
+        AccountService accountService)
     {
         _bankAccountRepository = bankAccountRepository;
         _loginRepository = loginRepository;
+        _accountService = accountService;
     }
 
     public Task<TransactionResult> CreateAccountAsync(
@@ -25,8 +28,7 @@ public sealed class BankApiService : IBankApiService
         CancellationToken cancellationToken)
     {
         Validate(request);
-        var transactionService = new TransactionService(_bankAccountRepository);
-        return transactionService.CreateAccountAsync(
+        return _accountService.CreateAccountAsync(
             request.Id,
             request.Password,
             cancellationToken);

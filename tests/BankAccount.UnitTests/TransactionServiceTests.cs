@@ -110,18 +110,6 @@ public class TransactionServiceTests
         Assert.Equal(1000, repository.BalanceAmount);
     }
 
-    [Fact]
-    public async Task RejectsInvalidAccountCreationAsync()
-    {
-        var repository = new FakeBankAccountRepository(1000);
-        var service = new TransactionService(repository);
-
-        TransactionResult result =
-            await service.CreateAccountAsync(0, "password");
-
-        Assert.IsType<TransactionResult.InvalidInput>(result);
-    }
-
     private static TransactionService CreateService(FakeBankAccountRepository repository) =>
         new(repository, new CurrentUser(new Account.User(1, "password")));
 }

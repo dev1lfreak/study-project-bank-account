@@ -11,6 +11,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<IBankApiService, BankApiService>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
