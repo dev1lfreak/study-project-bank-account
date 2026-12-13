@@ -5,12 +5,13 @@
 ## Архитектура
 
 ```text
-API -> Application -> DataBase
+BankAccount.Api -> BankAccount.Application
+BankAccount.Api -> BankAccount.Infrastructure -> BankAccount.Application
 ```
 
-- **Api** — HTTP endpoints, DTO, Swagger, DI и обработка ошибок.
-- **Application** — бизнес-сервисы, entities, интерфейсы и хэширование паролей.
-- **DataBase** — EF Core, PostgreSQL, migrations и repository implementations.
+- **BankAccount.Api** — HTTP endpoints, DTO, Swagger, DI и обработка ошибок.
+- **BankAccount.Application** — бизнес-сервисы, entities, интерфейсы и хэширование паролей.
+- **BankAccount.Infrastructure** — EF Core, PostgreSQL, migrations и repository implementations.
 
 ## Технологии
 
@@ -30,19 +31,19 @@ API -> Application -> DataBase
 2. Запустите PostgreSQL:
 
 ```bash
-docker compose -f src/DataBase/ConnectDataBase/docker/docker-compose.yaml up -d
+docker compose -f src/BankAccount.Infrastructure/ConnectDataBase/docker/docker-compose.yaml up -d
 ```
 
 3. Восстановите и запустите API:
 
 ```bash
 dotnet restore BankAccount.sln
-dotnet run --project src/Api/Api.csproj
+dotnet run --project src/BankAccount.Api/BankAccount.Api.csproj
 ```
 
 API будет доступен по адресу `http://localhost:5129`. Swagger UI открывается по адресу `http://localhost:5129/swagger`.
 
-Строка подключения находится в `src/Api/appsettings.json`. При запуске приложение автоматически применяет EF Core migrations.
+Строка подключения находится в `src/BankAccount.Api/appsettings.json`. При запуске приложение автоматически применяет EF Core migrations.
 
 ### Обновление существующей базы
 
