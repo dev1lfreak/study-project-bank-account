@@ -35,9 +35,11 @@ namespace BankAccount.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("balance");
 
-                    b.Property<long>("Password")
-                        .HasColumnType("bigint")
-                        .HasColumnName("password");
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("password_hash");
 
                     b.HasKey("Id");
 

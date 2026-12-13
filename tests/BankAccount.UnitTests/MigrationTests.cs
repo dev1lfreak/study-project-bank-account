@@ -1,6 +1,9 @@
+using System.Linq;
 using BankAccount.Infrastructure.Persistence;
+using BankAccount.Infrastructure.Persistence.Migrations;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Xunit;
 
 namespace BankAccount.UnitTests;
@@ -8,22 +11,30 @@ namespace BankAccount.UnitTests;
 public class MigrationTests
 {
     [Fact]
-    public void UpgradeChecksBackfillBeforeDroppingLegacyColumn()
+    public void InitialCreateGeneratesTheFinalAccountSchemaDirectly()
     {
         using BankDbContext context = BankDbContextFactory.Create("Host=localhost");
-        string sql = context.GetService<IMigrator>().GenerateScript();
 
-        Assert.Matches(@"(?s)RAISE EXCEPTION 'PasswordHash requires.*SET NOT NULL.*DROP COLUMN ""?password""?;", sql);
-        Assert.DoesNotContain("DEFAULT ''", sql);
+        string sql = context.GetService<IMigrator>().GenerateScript(toMigration: nameof(InitialCreate));
+
+        Assert.Contains("password_hash character varying(512) NOT NULL", sql);
+        Assert.DoesNotContain("ALTER TABLE bank_accounts", sql);
     }
 
     [Fact]
-    public void PreviouslyMigratedDatabaseOnlyDropsTheDefault()
+    public void AccountsAreCreatedWithARequiredHashAndNoPasswordColumn()
     {
-        using BankDbContext context = BankDbContextFactory.Create("Host=localhost");
-        string sql = context.GetService<IMigrator>().GenerateScript("20261213073918_PasswordHash");
+        var migration = new InitialCreate();
+        CreateTableOperation accounts = migration.UpOperations
+            .OfType<CreateTableOperation>()
+            .Single(table => table.Name == "bank_accounts");
 
-        Assert.Contains("ALTER COLUMN password_hash DROP DEFAULT", sql);
-        Assert.DoesNotContain("DROP COLUMN", sql);
+        Assert.DoesNotContain(accounts.Columns, column => column.Name == "password");
+        AddColumnOperation hash = Assert.Single(accounts.Columns, column => column.Name == "password_hash");
+        Assert.Equal(typeof(string), hash.ClrType);
+        Assert.Equal(512, hash.MaxLength);
+        Assert.False(hash.IsNullable);
+        Assert.Null(hash.DefaultValue);
+        Assert.Null(hash.DefaultValueSql);
     }
 }
